@@ -1,5 +1,8 @@
+import { twMerge } from "tailwind-merge";
+
+/** Joins class names; later Tailwind utilities override earlier conflicting ones. */
 export function cn(...classes: (string | false | null | undefined)[]) {
-  return classes.filter(Boolean).join(" ");
+  return twMerge(classes.filter(Boolean).join(" "));
 }
 
 const faNumber = new Intl.NumberFormat("fa-IR");

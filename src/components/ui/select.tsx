@@ -1,0 +1,127 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { Icon, Tick02Icon } from "./icon";
+
+export type Option<T extends string> = { value: T; label: ReactNode; hint?: ReactNode; icon?: ReactNode };
+
+/**
+ * Custom dropdown — replaces native <select> everywhere so the menu matches
+ * the design system. Keyboard: ↑/↓ to move, Enter to pick, Esc to close.
+ */
+export function Select<T extends string>({
+  value,
+  onChange,
+  options,
+  icon,
+  size = "md",
+  label,
+  className,
+  menuClassName,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: Option<T>[];
+  icon?: ReactNode;
+  size?: "sm" | "md";
+  label?: string;
+  className?: string;
+  menuClassName?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const current = options.find((o) => o.value === value) ?? options[0];
+
+  useEffect(() => {
+    if (!open) return;
+    setHi(Math.max(0, options.findIndex((o) => o.value === value)));
+    const close = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open, options, value]);
+
+  const pick = (v: T) => {
+    onChange(v);
+    setOpen(false);
+  };
+
+  return (
+    <div ref={root} className={cn("relative", className)}>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={id}
+        aria-label={label}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+          else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (!open) return setOpen(true);
+            setHi((h) => (h + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
+          } else if (e.key === "Enter" && open) {
+            e.preventDefault();
+            pick(options[hi].value);
+          }
+        }}
+        className={cn(
+          "flex w-full items-center gap-2.5 rounded-2xl border bg-surface text-start text-sm transition-[border-color,box-shadow] outline-none",
+          size === "md" ? "h-12 ps-4 pe-3" : "h-10 rounded-xl ps-3 pe-2.5 text-[13px]",
+          open ? "border-primary ring-4 ring-primary/10" : "border-line hover:border-line-strong",
+        )}
+      >
+        {icon && <span className="shrink-0 text-subtle">{icon}</span>}
+        {current.icon}
+        <span className="min-w-0 flex-1 truncate font-medium">{current.label}</span>
+        <span className={cn("grid size-6 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted transition-transform duration-300", open && "rotate-180")}>
+          <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </span>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            id={id}
+            role="listbox"
+            initial={{ opacity: 0, y: -6, scale: 0.98, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.18 }}
+            className={cn(
+              "scroll-thin absolute inset-x-0 top-full z-40 mt-2 flex max-h-72 min-w-48 origin-top flex-col gap-0.5 overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-lg",
+              menuClassName,
+            )}
+          >
+            {options.map((o, i) => {
+              const on = o.value === value;
+              return (
+                <li
+                  key={o.value}
+                  role="option"
+                  aria-selected={on}
+                  onPointerEnter={() => setHi(i)}
+                  onClick={() => pick(o.value)}
+                  className={cn("flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] transition-colors", i === hi && "bg-surface-2", on ? "font-semibold text-fg" : "text-muted")}
+                >
+                  {o.icon}
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate">{o.label}</span>
+                    {o.hint && <span className="truncate text-[11px] font-normal text-subtle">{o.hint}</span>}
+                  </span>
+                  {on && <Icon icon={Tick02Icon} size={15} strokeWidth={2.4} className="shrink-0 text-primary" />}
+                </li>
+              );
+            })}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

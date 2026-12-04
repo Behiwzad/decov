@@ -127,6 +127,35 @@ function tile(base: string, accent: string, pattern: string) {
       }
       return svg(120, 120, `<rect width='120' height='120' fill='${base}'/>${chips}<path d='M0 0H120V120H0Z' fill='none' stroke='#000' stroke-opacity='.1'/>`);
     }
+    case "chevron": {
+      // planks laid in a chevron, each with its own tone and a few grain lines
+      const tones = [base, accent, shade(base, -12), shade(base, 10)];
+      let g = "";
+      for (let row = 0; row < 4; row++) {
+        const y = row * 20;
+        const a = tones[row % 4];
+        const b = tones[(row + 2) % 4];
+        g += `<path d='M0 ${y} L20 ${y + 10} L20 ${y + 30} L0 ${y + 20}Z' fill='${a}'/><path d='M20 ${y + 10} L40 ${y} L40 ${y + 20} L20 ${y + 30}Z' fill='${b}'/>`;
+        g += `<path d='M2 ${y + 6} L18 ${y + 14} M2 ${y + 13} L18 ${y + 21} M22 ${y + 14} L38 ${y + 6} M22 ${y + 21} L38 ${y + 13}' stroke='#000' stroke-opacity='.08' stroke-width='.6'/>`;
+      }
+      return svg(40, 80, `<rect width='40' height='80' fill='${base}'/>${g}<path d='M20 0V80' stroke='#000' stroke-opacity='.18' stroke-width='.5'/>`);
+    }
+    case "zellige": {
+      const r = rng(base.length * 31);
+      let g = "";
+      for (let y = 0; y < 4; y++)
+        for (let x = 0; x < 4; x++) {
+          const c = shade(base, Math.round((r() - 0.5) * 34));
+          g += `<rect x='${x * 20 + 0.8}' y='${y * 20 + 0.8}' width='18.4' height='18.4' rx='1.2' fill='${c}'/><ellipse cx='${x * 20 + 6 + r() * 6}' cy='${y * 20 + 6 + r() * 4}' rx='${3 + r() * 3}' ry='${1.5 + r() * 2}' fill='#fff' opacity='${(0.12 + r() * 0.16).toFixed(2)}'/>`;
+        }
+      return svg(80, 80, `<rect width='80' height='80' fill='${accent}'/>${g}`);
+    }
+    case "scallop":
+      return svg(
+        24,
+        24,
+        `<rect width='24' height='24' fill='${accent}'/><g fill='${base}' stroke='${accent}' stroke-width='1.2'><path d='M-12 12a12 12 0 0 1 24 0v12h-24Z'/><path d='M12 12a12 12 0 0 1 24 0v12h-24Z'/><path d='M0 24a12 12 0 0 1 24 0v12H0Z'/><path d='M0 0a12 12 0 0 1 24 0v12H0Z' transform='translate(0 0)'/></g><g fill='#fff' opacity='.14'><ellipse cx='12' cy='6' rx='5' ry='2'/><ellipse cx='0' cy='18' rx='5' ry='2'/><ellipse cx='24' cy='18' rx='5' ry='2'/></g>`,
+      );
   }
   return svg(10, 10, `<rect width='10' height='10' fill='${base}'/>`);
 }
@@ -143,6 +172,22 @@ function wallpaper(base: string, accent: string, pattern: string) {
         60,
         `<rect width='60' height='60' fill='${base}'/><g fill='${accent}'><g transform='translate(15 15)'><circle r='3'/><ellipse cy='-7' rx='3' ry='5'/><ellipse cy='7' rx='3' ry='5'/><ellipse cx='-7' rx='5' ry='3'/><ellipse cx='7' rx='5' ry='3'/></g><g transform='translate(45 45)' opacity='.8'><circle r='2.5'/><ellipse cy='-6' rx='2.5' ry='4'/><ellipse cy='6' rx='2.5' ry='4'/><ellipse cx='-6' rx='4' ry='2.5'/><ellipse cx='6' rx='4' ry='2.5'/></g></g><path d='M30 30 q6 -10 14 -8 M30 30 q-8 8 -14 6' stroke='${accent}' stroke-width='1' fill='none' opacity='.6'/>`,
       );
+    case "deco":
+      return svg(
+        40,
+        40,
+        `<rect width='40' height='40' fill='${base}'/><g fill='none' stroke='${accent}' stroke-width='1.1'>${[20, 14, 8, 2]
+          .map((r) => `<path d='M${20 - r} 40a${r} ${r} 0 0 1 ${2 * r} 0'/><path d='M${-r} 20a${r} ${r} 0 0 1 ${2 * r} 0'/><path d='M${40 - r} 20a${r} ${r} 0 0 1 ${2 * r} 0'/>`)
+          .join("")}<path d='M20 20V40M10 23l10 17M30 23 20 40'/></g>`,
+      );
+    case "palm":
+      return svg(
+        90,
+        90,
+        `<rect width='90' height='90' fill='${base}'/><g fill='${accent}'><path d='M20 70C14 52 18 30 34 16c-4 18-6 36-14 54Z' opacity='.85'/><path d='M22 70c4-18 16-32 34-38-10 14-20 28-34 38Z' opacity='.65'/><path d='M62 40c-2-14 4-28 18-36-2 14-8 26-18 36Z' opacity='.8'/><path d='M64 42c10-8 22-10 32-6-10 6-20 8-32 6Z' opacity='.6'/><path d='M60 88c-4-10 0-22 10-28-2 10-4 20-10 28Z' opacity='.7'/></g><g stroke='${base}' stroke-width='.8' opacity='.6'><path d='M20 70 33 18M22 70 54 33M62 40 79 6'/></g>`,
+      );
+    case "wave":
+      return svg(40, 16, `<rect width='40' height='16' fill='${base}'/><path d='M0 8q10-7 20 0t20 0' fill='none' stroke='${accent}' stroke-width='1.4' stroke-linecap='round'/>`);
     case "arch":
       return svg(40, 40, `<rect width='40' height='40' fill='${base}'/><path d='M4 40 V22 a16 16 0 0 1 32 0 V40' fill='none' stroke='${accent}' stroke-width='3'/><path d='M12 40 V24 a8 8 0 0 1 16 0 V40' fill='${accent}' opacity='.35'/>`);
   }

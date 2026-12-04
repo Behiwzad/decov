@@ -4,64 +4,72 @@
 
 /* ───────────────────────── Design tokens ───────────────────────── */
 :root {
-  --bg: #f6f7f9;
+  /* neutrals are spaced so every adjacent pair stays distinguishable (bg ≠ surface ≠ surface-2) */
+  --bg: #eef0f4;
   --surface: #ffffff;
-  --surface-2: #f1f3f6;
-  --surface-3: #e9ecf1;
-  --line: #e5e8ee;
-  --line-strong: #d4d9e1;
-  --fg: #0b0d12;
-  --muted: #565e6c;
-  --subtle: #8b93a1;
+  --surface-2: #e8ebf0;
+  --surface-3: #dde1e8;
+  --line: #d9dee6;
+  --line-strong: #c3cad5;
+  --fg: #0a0c11;
+  --muted: #464e5c;   /* 8.1:1 on white */
+  --subtle: #69717f;  /* 4.9:1 on white */
 
   --primary: #1f5eff;
-  --primary-hover: #1a4fe0;
+  --primary-hover: #1749d6;
   --primary-fg: #ffffff;
-  --primary-soft: #e9efff;
+  --primary-soft: #e3eaff;
+  --primary-deep: #0b2a8a;
 
-  --accent: #ff6a1a;
-  --accent-soft: #fff0e6;
+  --accent: #f05a0a;
+  --accent-soft: #ffeadb;
+  --accent-deep: #8a2e00;
 
-  --success: #12a150;
-  --success-soft: #e6f6ec;
-  --danger: #e5484d;
-  --warning: #f5a524;
+  --success: #0e8a43;
+  --success-soft: #dff3e7;
+  --danger: #d93036;
+  --warning: #d98a00;
 
-  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04), 0 2px 6px rgb(16 24 40 / 0.05);
-  --shadow-md: 0 2px 4px rgb(16 24 40 / 0.04), 0 12px 32px -8px rgb(16 24 40 / 0.12);
-  --shadow-lg: 0 4px 8px rgb(16 24 40 / 0.04), 0 32px 64px -16px rgb(16 24 40 / 0.18);
+  /* quiet, tight shadows — depth comes from borders, not haze */
+  --shadow-xs: 0 1px 1px rgb(16 24 40 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 12px -4px rgb(16 24 40 / 0.08);
+  --shadow-lg: 0 1px 2px rgb(16 24 40 / 0.05), 0 8px 20px -8px rgb(16 24 40 / 0.12);
 
   --grid-line: rgb(15 23 42 / 0.05);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #08090c;
-  --surface: #101217;
-  --surface-2: #161920;
-  --surface-3: #1d2029;
-  --line: #22262f;
-  --line-strong: #2e333e;
-  --fg: #f2f4f7;
-  --muted: #a2a9b6;
-  --subtle: #6c7381;
+  --bg: #07080b;
+  --surface: #12151b;
+  --surface-2: #1b1f27;
+  --surface-3: #252a34;
+  --line: #2a2f3a;
+  --line-strong: #3a414e;
+  --fg: #f4f6f9;
+  --muted: #b3bac6;
+  --subtle: #8a92a0;
 
-  --primary: #4c7dff;
-  --primary-hover: #6b93ff;
+  --primary: #5584ff;
+  --primary-hover: #7399ff;
   --primary-fg: #ffffff;
-  --primary-soft: rgb(76 125 255 / 0.14);
+  --primary-soft: rgb(85 132 255 / 0.16);
+  --primary-deep: #0a1f66;
 
   --accent: #ff7a2e;
-  --accent-soft: rgb(255 122 46 / 0.14);
+  --accent-soft: rgb(255 122 46 / 0.16);
+  --accent-deep: #6e2400;
 
   --success: #3ccb7f;
-  --success-soft: rgb(60 203 127 / 0.14);
+  --success-soft: rgb(60 203 127 / 0.16);
+  --danger: #ff5a5f;
+  --warning: #f5a524;
 
-  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
-  --shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px -8px rgb(0 0 0 / 0.6);
-  --shadow-lg: 0 4px 8px rgb(0 0 0 / 0.3), 0 32px 64px -16px rgb(0 0 0 / 0.7);
+  --shadow-xs: 0 1px 1px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px -4px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -8px rgb(0 0 0 / 0.5);
 
   --grid-line: rgb(255 255 255 / 0.045);
   color-scheme: dark;
@@ -81,7 +89,9 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-deep: var(--primary-deep);
   --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
   --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -93,7 +103,9 @@
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
 
-  --font-sans: "Vazirmatn Variable", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  /* Geist only carries Latin glyphs, so English text uses it and Persian falls through to Yekan Bakh */
+  --font-sans: var(--font-geist), var(--font-yekan), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist), var(--font-yekan), ui-sans-serif, system-ui, sans-serif;
 
   --radius-4xl: 2rem;
 
@@ -124,6 +136,11 @@
 
 /* ───────────────────────── Base ───────────────────────── */
 @layer base {
+  /* clip (not hidden): no stray horizontal scroll from animating cards, and sticky still works */
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
@@ -148,6 +165,12 @@
   button:disabled { cursor: not-allowed; }
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* theme switch: avoid every element animating its colour on toggle */
 .theme-switching *,
 .theme-switching *::before,
@@ -166,11 +189,10 @@
   }
 }
 
+/* fine draughting dots — a quiet surface texture for visual panels */
 @utility bg-grid {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-image: radial-gradient(color-mix(in oklab, var(--fg) 14%, transparent) 1px, transparent 1.2px);
+  background-size: 18px 18px;
 }
 
 @utility mask-fade-b {
@@ -186,33 +208,119 @@
 }
 
 @utility glass {
-  background: color-mix(in oklab, var(--surface) 72%, transparent);
+  background: color-mix(in oklab, var(--surface) 84%, transparent);
   backdrop-filter: saturate(180%) blur(16px);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+
+/* header: a whiter, airier frosted glass */
+@utility header-glass {
+  background: rgb(255 255 255 / 0.78);
+  backdrop-filter: saturate(200%) blur(28px);
+  .dark & {
+    background: rgb(14 16 21 / 0.78);
+  }
+}
+
+/* vertical rhythm — everything snaps to an 8px scale */
+@utility section-y {
+  padding-block: 5rem;
+  @media (width >= 768px) {
+    padding-block: 7rem;
+  }
 }
 
 @utility text-balance-fa {
   text-wrap: balance;
 }
 
+/* section badge */
+.input {
+  height: 3rem;
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  color: var(--fg);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: none;
+}
+.input::placeholder { color: var(--subtle); }
+.input:hover { border-color: var(--line-strong); }
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent); }
+
+.eyebrow {
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(120deg, color-mix(in oklab, var(--primary) 55%, var(--line)), var(--line) 40%, var(--line) 60%, color-mix(in oklab, var(--accent) 55%, var(--line))) border-box;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-xs);
+}
+.eyebrow-shine {
+  inset-inline-start: -60%;
+  background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--primary) 18%, transparent), transparent);
+  animation: eyebrow-shine 5.5s cubic-bezier(.4,0,.2,1) infinite 1s;
+}
+@keyframes eyebrow-shine {
+  0% { transform: translateX(0); }
+  30%, 100% { transform: translateX(-340%); }
+}
+
+/* range slider */
+.range { appearance: none; height: 20px; background: transparent; }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: var(--surface-3); }
+.range::-moz-range-track { height: 4px; border-radius: 99px; background: var(--surface-3); }
+.range::-webkit-slider-thumb { appearance: none; margin-top: -8px; width: 20px; height: 20px; border-radius: 99px; background: var(--surface); border: 2px solid var(--primary); box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 15%, transparent); cursor: grab; }
+.range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 99px; background: var(--surface); border: 2px solid var(--primary); cursor: grab; }
+
+/* dual range: the tracks ignore the pointer, only the thumbs grab it */
+.range-dual { position: absolute; inset: 0; width: 100%; appearance: none; background: transparent; pointer-events: none; margin: 0; }
+.range-dual::-webkit-slider-runnable-track { background: transparent; height: 24px; }
+.range-dual::-moz-range-track { background: transparent; }
+.range-dual::-webkit-slider-thumb { appearance: none; pointer-events: auto; margin-top: 5px; width: 14px; height: 14px; border-radius: 99px; background: var(--surface); border: 2px solid var(--primary); box-shadow: 0 1px 2px rgb(15 23 42 / 0.2); cursor: grab; transition: box-shadow 0.2s; }
+.range-dual::-moz-range-thumb { pointer-events: auto; width: 10px; height: 10px; border-radius: 99px; background: var(--surface); border: 2px solid var(--primary); cursor: grab; }
+.range-dual:hover::-webkit-slider-thumb, .range-dual:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent); }
+.range-dual:active::-webkit-slider-thumb { cursor: grabbing; }
+
+/* hero backdrop: room-corner faces "materialise" as the scan passes (14s loop) */
+.bd-face { opacity: 0; animation: bd-face 14s ease-in-out infinite both; }
+@keyframes bd-face {
+  0% { opacity: 0; }
+  3% { opacity: 1; }
+  32% { opacity: 1; }
+  44% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.bd-scan { animation: bd-scan 14s linear infinite; }
+@keyframes bd-scan {
+  0% { transform: translateX(1680px); opacity: 0; }
+  2% { opacity: 1; }
+  78% { opacity: 1; }
+  80% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 0; }
+}
+
+/* site scrollbar: a slim rounded thumb that floats on the page */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  border: 3.5px solid transparent;
+  background: color-mix(in oklab, var(--fg) 22%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--fg) 38%, transparent); }
+::-webkit-scrollbar-thumb:active { background-color: var(--primary); }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports (-moz-appearance: none) {
+  html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--fg) 25%, transparent) transparent; }
+}
+
 /* thin, quiet scrollbars inside panels */
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
-}
-
-/* ───────────────────────── 3D room ───────────────────────── */
-.room-stage {
-  perspective: 2400px;
-  perspective-origin: 50% 30%;
-}
-.room-world,
-.room-world * {
-  transform-style: preserve-3d;
-}
-.room-face {
-  position: absolute;
-  backface-visibility: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {

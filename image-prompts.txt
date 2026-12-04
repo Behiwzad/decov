@@ -1,0 +1,109 @@
+DECOV — IMAGE PROMPTS (visualizer test photos)
+=================================================
+
+20 sample room photos for testing the real wall/floor segmentation (SegFormer) in the smart-room page.
+
+Save each file as:  public/images/<id>.webp
+Size:  1600 × 1200 px (4:3, landscape)
+Format:  WEBP, quality about 85
+
+Rules for every image (they help the model separate walls and floors):
+- It must look like a real photo: shot on a camera, natural lens, eye level at about 1.4 m, no fisheye.
+- The floor and at least one wall must be clearly visible. The floor should cover about 25–45% of the frame.
+- Walls should be plain painted surfaces with no busy wallpaper, so a new product reads clearly on them.
+- Keep furniture moderate. Leave large open wall and floor areas.
+- Use realistic daylight with soft shadows. No people, no text, no watermark.
+- The style is a contemporary Iranian apartment unless the prompt says otherwise.
+
+Negative prompt (for all): cartoon, illustration, 3d render look, CGI, fisheye, people, text, watermark, logo, blurry, distorted perspective, extreme wide angle, cluttered
+
+
+sample-room-01  —  پذیرایی مدرن روشن
+Photorealistic interior photo of a bright modern living room in a Tehran apartment, light grey sofa against a large plain off-white wall, simple low coffee table, plain light beige ceramic tile floor with wide open area, large window with sheer curtains on the left letting in soft daylight, eye-level shot, 35mm lens, natural colors.
+
+sample-room-02  —  پذیرایی کلاسیک
+Photorealistic photo of a classic Persian-style reception room, cream painted walls with simple crown molding, an elegant tufted sofa set, polished light stone floor with mostly open space and one small rug near the sofa, crystal chandelier, warm afternoon daylight, eye-level, 35mm.
+
+sample-room-03  —  اتاق خواب مینیمال
+Photorealistic minimalist bedroom, low wooden bed with white linen against a plain warm-white wall, one small bedside table, light oak laminate floor clearly visible in the foreground, soft morning light from a side window, calm and uncluttered, eye-level 35mm photo.
+
+sample-room-04  —  اتاق خواب مستر
+Photorealistic master bedroom in a modern apartment, upholstered headboard king bed, plain light greige painted walls, large open floor of medium-brown parquet, wardrobe on the right, pendant lights, natural daylight, eye-level shot, realistic shadows.
+
+sample-room-05  —  اتاق کودک
+Photorealistic child's bedroom, single white bed, small desk, a few toys on a shelf, plain pale painted walls with no wall decals, light laminate floor with lots of open space in the foreground, bright daylight, eye-level 35mm photo, tidy.
+
+sample-room-06  —  آشپزخانه اپن
+Photorealistic open-plan kitchen and dining area, white cabinets with a light countertop, a large plain painted wall on one side, light grey porcelain tile floor clearly visible across the foreground, small dining table with chairs, daylight, eye-level 28mm photo.
+
+sample-room-07  —  آشپزخانه کوچک
+Photorealistic small apartment kitchen, compact U-shaped cabinets in wood tone, plain painted wall above the counter with no backsplash pattern, beige ceramic floor tiles visible in the foreground, window light, eye-level 28mm photo, realistic.
+
+sample-room-08  —  نشیمن آپارتمان کوچک
+Photorealistic small living room in a compact apartment, two-seat sofa against a plain white wall, TV unit on the opposite side, light wood-look vinyl floor with an open walking area, balcony door with daylight, eye-level 30mm photo.
+
+sample-room-09  —  اتاق کار خانگی
+Photorealistic home office, simple desk with a laptop and an office chair facing a plain light painted wall, one bookshelf on the side, medium oak floor visible in the foreground, daylight from a window, eye-level 35mm photo, clean and focused.
+
+sample-room-10  —  ناهارخوری
+Photorealistic dining room, six-seat wooden dining table under a pendant lamp, large plain painted wall behind with one small frame, polished light stone tile floor with open space around the table, soft daylight, eye-level 35mm photo.
+
+sample-room-11  —  راهروی ورودی
+Photorealistic apartment entrance hallway, long plain painted walls on both sides, a small console table and a mirror, glossy beige ceramic floor running toward the camera, ceiling downlights and daylight from the far end, eye-level 28mm photo, one-point perspective.
+
+sample-room-12  —  سرویس بهداشتی
+Photorealistic modern bathroom, white vanity with a mirror, plain light painted wall above half-height tiles, large matte grey floor tiles clearly visible, walk-in shower glass on the side, soft even light, eye-level 28mm photo.
+
+sample-room-13  —  نشیمن اسکاندیناوی
+Photorealistic Scandinavian living room, light grey fabric sofa, a wooden armchair, plain white walls, pale whitewashed oak floor with a wide open area, a few plants, bright diffuse daylight, eye-level 35mm photo, airy.
+
+sample-room-14  —  اتاق نوجوان
+Photorealistic teenager's bedroom, single bed with a dark cover, a desk with a monitor, plain painted walls with no posters, grey laminate floor visible in the foreground, evening daylight from the window, eye-level 35mm photo, tidy.
+
+sample-room-15  —  سالن با سقف بلند
+Photorealistic double-height living hall in a villa, tall plain painted walls, large windows, minimal modern furniture grouped on one side, large-format light marble floor with lots of open space, bright daylight, eye-level 24mm photo, no distortion.
+
+sample-room-16  —  اتاق مهمان
+Photorealistic simple guest room, double bed with neutral bedding against a plain painted wall, small armchair in the corner, light ceramic tile floor, curtains half open with daylight, eye-level 35mm photo, modest Iranian apartment.
+
+sample-room-17  —  اتاق زیرشیروانی
+Photorealistic attic bedroom with a sloped ceiling, plain white painted walls, a low bed under the slope, a skylight letting in daylight, wide wooden plank floor clearly visible, eye-level 28mm photo, cozy but uncluttered.
+
+sample-room-18  —  اتاق خالی بازسازی‌شده
+Photorealistic completely empty renovated room, freshly painted plain white walls, bare light grey cement-look floor, one window with daylight, no furniture, clean corners where walls meet the floor, eye-level 28mm photo, real estate photography.
+
+sample-room-19  —  دفتر کار کوچک
+Photorealistic small commercial office room, two desks with chairs, a plain painted feature wall, light grey carpet-tile floor with open space, ceiling panel lights plus window daylight, eye-level 28mm photo, neutral and clean.
+
+sample-room-20  —  نشیمن در نور شب
+Photorealistic living room in the evening, warm floor lamp and table lamp light, sofa against a plain painted wall, wooden parquet floor with a wide visible area, dark blue sky in the window, realistic warm shadows, eye-level 35mm photo, low-light test image.
+
+
+=================================================
+3D ICONS — product page trust boxes (Thiings-style)
+=================================================
+
+Three small 3D object icons for the boxes under "Add to cart" on the product page.
+In the boxes they are shown at 56 × 56 px; until a file exists, a simple line icon is shown instead.
+
+Save each file as:  public/images/<id>.webp
+Size:  512 × 512 px (square)
+Format:  WEBP with a TRANSPARENT background (no backdrop, no floor, no frame)
+
+Shared style for all three, so they look like one set:
+- A single, chunky 3D object in a soft, slightly glossy plastic/clay material, with rounded edges and a friendly toy-like feel.
+- 3/4 view from slightly above, centered, with the object filling about 80% of the frame.
+- Soft studio lighting from the top-right with gentle, smooth gradients and a subtle rim light. No hard or dark drop shadow under the object.
+- Palette: Decov blue (#1f5eff) as the main colour, warm orange (#f05a0a) as a small accent, plus clean whites and light greys.
+- No text, letters or numbers, no logos, no people, no background scene.
+
+Negative prompt (for all): text, letters, logo, watermark, background, floor, frame, drop shadow, realistic photo, flat 2d, line art, clutter, multiple objects
+
+icon-shipping  —  ارسال به سراسر کشور
+A cute chunky 3D delivery truck in glossy blue plastic with white windows and small orange details, a neatly taped cardboard box on its back, rounded toy-like proportions, 3/4 view from slightly above, soft studio light, isolated on a transparent background, Thiings-style 3D icon.
+
+icon-authentic  —  ضمانت اصالت کالا
+A chunky 3D shield badge in glossy blue plastic with a thick white checkmark embossed in the middle and a small orange ribbon tab at the bottom, rounded soft edges, 3/4 view from slightly above, soft studio light, isolated on a transparent background, Thiings-style 3D icon.
+
+icon-return  —  ۷ روز مهلت مرجوعی
+A chunky 3D cardboard parcel box in soft beige with a glossy blue circular return arrow wrapping around it and a small orange tag, rounded toy-like proportions, 3/4 view from slightly above, soft studio light, isolated on a transparent background, Thiings-style 3D icon.
