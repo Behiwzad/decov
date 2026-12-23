@@ -28,11 +28,11 @@ export function ProductAbout({ product, store, specs }: { product: Product; stor
   return (
     <div className="mt-16 grid gap-6 lg:grid-cols-12">
       {/* about + facts + how-to */}
-      <section className="flex flex-col overflow-hidden rounded-[28px] border border-line bg-surface lg:col-span-7">
+      <section className="flex flex-col overflow-hidden rounded-3xl panel lg:col-span-7">
         <div className="flex flex-col gap-4 p-6 md:p-8">
           <span className="text-xs font-semibold text-primary">درباره محصول</span>
           <h2 className="text-xl font-extrabold leading-9 md:text-2xl">{product.name}</h2>
-          <p className="text-[15px] leading-9 text-muted">{product.description}</p>
+          <p className="text-base leading-9 text-muted">{product.description}</p>
         </div>
 
         {/* hairline grid: 1px gaps over the line colour, so every divider has the same weight */}
@@ -40,7 +40,7 @@ export function ProductAbout({ product, store, specs }: { product: Product; stor
           {facts.map((f) => (
             <div key={f.k} className="flex flex-col gap-2 bg-surface p-5">
               <Icon icon={f.i} size={20} className="text-subtle" />
-              <dt className="text-[11px] text-muted">{f.k}</dt>
+              <dt className="text-xs text-muted">{f.k}</dt>
               <dd className="text-sm font-bold">{f.v}</dd>
             </div>
           ))}
@@ -54,8 +54,8 @@ export function ProductAbout({ product, store, specs }: { product: Product; stor
           <ol className="grid gap-3 md:grid-cols-3">
             {howTo[cat.slug].map((t, i) => (
               <li key={t} className="flex flex-col gap-3 rounded-2xl bg-surface-2 p-4">
-                <span className="grid size-7 place-items-center rounded-full bg-fg text-xs font-bold text-bg">{fa(i + 1)}</span>
-                <span className="text-[13px] leading-6">{t}</span>
+                <span className="grid size-7 place-items-center rounded-full bg-primary-solid text-xs font-bold text-white">{fa(i + 1)}</span>
+                <span className="text-sm leading-6">{t}</span>
               </li>
             ))}
           </ol>
@@ -65,7 +65,7 @@ export function ProductAbout({ product, store, specs }: { product: Product; stor
 
       {/* specs + seller */}
       <aside className="flex flex-col gap-6 lg:col-span-5">
-        <section className="overflow-hidden rounded-[28px] border border-line bg-surface">
+        <section className="overflow-hidden rounded-3xl panel">
           <h2 className="px-6 pb-3 pt-6 text-base font-bold">مشخصات فنی</h2>
           <dl className="px-2 pb-2">
             {specs.map(([k, v]) => (
@@ -77,7 +77,7 @@ export function ProductAbout({ product, store, specs }: { product: Product; stor
           </dl>
         </section>
 
-        <section className="flex flex-col gap-4 rounded-[28px] border border-line bg-surface p-6">
+        <section className="flex flex-col gap-4 rounded-3xl panel p-6">
           <div className="flex items-center gap-3">
             <StoreAvatar store={store} size={48} />
             <div className="flex min-w-0 flex-col gap-1">
@@ -96,7 +96,7 @@ export function ProductAbout({ product, store, specs }: { product: Product; stor
             ].map(([k, v]) => (
               <div key={k} className="rounded-xl bg-surface-2 px-2 py-3">
                 <div className="text-sm font-bold">{v}</div>
-                <div className="text-[11px] text-muted">{k}</div>
+                <div className="text-xs text-muted">{k}</div>
               </div>
             ))}
           </div>

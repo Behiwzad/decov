@@ -36,7 +36,7 @@ export function ProductGallery({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-square overflow-hidden rounded-[28px] border border-line bg-surface-2 sm:aspect-[5/4]">
+      <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-surface-2 sm:aspect-[5/4]">
         <AnimatePresence mode="wait">
           <motion.div key={v} className="absolute inset-0" initial={{ opacity: 0, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
             {v === "swatch" && <Swatch product={product} scale={product.scale} />}
@@ -57,7 +57,7 @@ export function ProductGallery({ product }: { product: Product }) {
             key={x.id}
             type="button"
             onClick={() => setV(x.id)}
-            className={cn("relative flex h-20 items-end overflow-hidden rounded-2xl border p-2 text-start transition-all", v === x.id ? "border-primary ring-4 ring-primary/10" : "border-line opacity-80 hover:opacity-100")}
+            className={cn("relative flex h-20 items-end overflow-hidden rounded-2xl border p-2 text-start transition", v === x.id ? "border-primary ring-4 ring-primary/10" : "border-line opacity-80 hover:opacity-100")}
           >
             <div className="absolute inset-0">
               {x.id === "room" ? (
@@ -66,7 +66,7 @@ export function ProductGallery({ product }: { product: Product }) {
                 <Swatch product={product} scale={50} />
               )}
             </div>
-            <span className="glass relative rounded-md px-1.5 py-0.5 text-[11px] font-medium">{x.label}</span>
+            <span className="glass relative rounded-md px-1.5 py-0.5 text-xs font-medium">{x.label}</span>
           </button>
         ))}
       </div>
@@ -75,23 +75,6 @@ export function ProductGallery({ product }: { product: Product }) {
 }
 
 const toLatinDigits = (s: string) => s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
-
-/** 3D illustration slot (public/images/<id>.webp, see image-prompts.txt); falls back to a line icon until it exists. */
-function IconArt({ id, icon }: { id: string; icon: React.ComponentProps<typeof Icon>["icon"] }) {
-  const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
-  return (
-    <span className="relative grid size-14 place-items-center">
-      {state !== "ok" && (
-        <span className="grid size-11 place-items-center rounded-2xl bg-surface-2 text-fg">
-          <Icon icon={icon} size={22} />
-        </span>
-      )}
-      {state !== "missing" && (
-        <Image src={asset(`/images/${id}.webp`)} alt="" width={56} height={56} ref={(img) => { if (img?.complete) setState(img.naturalWidth ? "ok" : "missing"); }} onLoad={() => setState("ok")} onError={() => setState("missing")} className={cn("absolute inset-0 size-14 object-contain transition-opacity duration-300", state === "ok" ? "opacity-100" : "opacity-0")} />
-      )}
-    </span>
-  );
-}
 
 export function PurchaseBox({ product, store }: { product: Product; store: Store }) {
   const [area, setArea] = useState(20);
@@ -113,7 +96,7 @@ export function PurchaseBox({ product, store }: { product: Product; store: Store
             </Badge>
           ))}
         </div>
-        <h1 className="text-2xl font-extrabold leading-[1.5] tracking-tight md:text-[32px]">{product.name}</h1>
+        <h1 className="text-2xl font-extrabold leading-[1.5] md:text-3xl">{product.name}</h1>
         <div className="flex items-center gap-4 text-sm">
           <Rating value={product.rating} count={product.reviews} className="text-sm" />
           <span className="h-4 w-px bg-line" />
@@ -123,7 +106,7 @@ export function PurchaseBox({ product, store }: { product: Product; store: Store
         </div>
       </div>
 
-      <Link href={`/stores/${store.slug}`} className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition-colors hover:border-line-strong">
+      <Link href={`/stores/${store.slug}`} className="group flex items-center gap-3 rounded-2xl panel p-3 transition-colors hover:border-line-strong">
         <StoreAvatar store={store} size={44} />
         <div className="flex flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-1.5 text-sm font-bold">
@@ -134,31 +117,31 @@ export function PurchaseBox({ product, store }: { product: Product; store: Store
             {store.city} · امتیاز {faDecimal(store.rating)}
           </span>
         </div>
-        <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 pe-2 ps-3 text-xs font-medium text-fg transition-colors group-hover:bg-fg group-hover:text-bg">
+        <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 pe-2 ps-3 text-xs font-medium text-fg transition-colors group-hover:bg-primary-solid group-hover:text-white">
           مشاهده فروشگاه
           <Icon icon={ArrowLeft01Icon} size={14} className="transition-transform duration-300 group-hover:-translate-x-0.5" />
         </span>
       </Link>
 
       <div className="flex items-end gap-3">
-        <span className="text-3xl font-extrabold tracking-tight">{fa(product.price)}</span>
+        <span className="text-3xl font-extrabold">{fa(product.price)}</span>
         <span className="pb-1 text-sm text-muted">تومان / {product.unit}</span>
         {off > 0 && (
           <>
             <span className="pb-1 text-sm text-subtle line-through">{fa(product.oldPrice!)}</span>
-            <Badge className="mb-1.5 bg-accent text-white ring-0">٪{fa(off)}</Badge>
+            <Badge className="mb-1.5 bg-warning-300 font-bold text-neutral-950 ring-0">٪{fa(off)}</Badge>
           </>
         )}
       </div>
 
       {/* calculator */}
-      <div className="flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-5">
+      <div className="flex flex-col gap-4 rounded-3xl panel p-5">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <Icon icon={CalculatorIcon} size={18} className="text-primary" />
           محاسبه مقدار مورد نیاز
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[13px] text-muted">متراژ {product.surface[0] === "wall" ? "دیوار" : "کف"}</span>
+          <span className="text-sm text-muted">متراژ {product.surface[0] === "wall" ? "دیوار" : "کف"}</span>
           <div className="flex items-center gap-1 rounded-xl border border-line bg-surface-2 p-1">
             <button type="button" aria-label="کم کردن" onClick={() => setArea((a) => Math.max(1, a - 1))} className="grid size-8 place-items-center rounded-lg hover:bg-surface">
               <Icon icon={MinusSignIcon} size={16} />
@@ -173,7 +156,7 @@ export function PurchaseBox({ product, store }: { product: Product; store: Store
                 setArea(Math.min(9999, Math.max(1, n || 1)));
               }}
               onFocus={(e) => e.target.select()}
-              className="w-14 bg-transparent text-center text-sm font-bold outline-none"
+              className="w-14 bg-transparent text-center text-sm font-bold"
             />
             <button type="button" aria-label="زیاد کردن" onClick={() => setArea((a) => a + 1)} className="grid size-8 place-items-center rounded-lg hover:bg-surface">
               <Icon icon={PlusSignIcon} size={16} />
@@ -181,7 +164,7 @@ export function PurchaseBox({ product, store }: { product: Product; store: Store
             <span className="pe-2 ps-1 text-xs text-muted">متر مربع</span>
           </div>
         </div>
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-muted">
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
           <input type="checkbox" checked={extra} onChange={(e) => setExtra(e.target.checked)} className="size-4 accent-[var(--primary)]" />
           ۱۰٪ اضافه برای پرت و برش
         </label>
@@ -196,17 +179,17 @@ export function PurchaseBox({ product, store }: { product: Product; store: Store
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button size="lg" variant="inverse" className="flex-1" onClick={() => addToCart(product.id, units, product.name)}>
+        <Button size="xl" variant="inverse" className="flex-1" onClick={() => addToCart(product.id, units, product.name)}>
           <Icon icon={ShoppingBag01Icon} size={20} />
           افزودن به سبد
         </Button>
         {ai ? (
-          <ButtonLink href={`/visualizer?product=${product.id}`} size="lg" className="flex-1">
+          <ButtonLink href={`/visualizer?product=${product.id}`} size="xl" className="flex-1">
             <Icon icon={AiMagicIcon} size={20} />
             امتحان در اتاق من
           </ButtonLink>
         ) : (
-          <Button size="lg" variant="outline" className="flex-1" disabled title="این فروشگاه هنوز امکان امتحان در اتاق را فعال نکرده">
+          <Button size="xl" variant="outline" className="flex-1" disabled title="این فروشگاه هنوز امکان امتحان در اتاق را فعال نکرده">
             <Icon icon={AiMagicIcon} size={20} />
             امتحان در اتاق (غیرفعال)
           </Button>
@@ -215,14 +198,16 @@ export function PurchaseBox({ product, store }: { product: Product; store: Store
 
       <div className="grid grid-cols-3 gap-2 text-center">
         {[
-          { id: "icon-shipping", i: DeliveryTruck01Icon, t: "ارسال به سراسر کشور", d: "مستقیم از انبار فروشگاه" },
-          { id: "icon-authentic", i: SecurityCheckIcon, t: "ضمانت اصالت کالا", d: "از فروشگاه‌های تأییدشده" },
-          { id: "icon-return", i: Package01Icon, t: "۷ روز مهلت مرجوعی", d: "بدون پرسش اضافه" },
+          { i: DeliveryTruck01Icon, t: "ارسال به سراسر کشور", d: "مستقیم از انبار فروشگاه" },
+          { i: SecurityCheckIcon, t: "ضمانت اصالت کالا", d: "از فروشگاه‌های تأییدشده" },
+          { i: Package01Icon, t: "۷ روز مهلت مرجوعی", d: "بدون پرسش اضافه" },
         ].map((x) => (
-          <div key={x.t} className="flex flex-col items-center gap-1 rounded-2xl border border-line bg-surface px-2 pb-3 pt-2">
-            <IconArt id={x.id} icon={x.i} />
-            <span className="mt-1 text-[12px] font-semibold leading-5">{x.t}</span>
-            <span className="text-[10.5px] leading-4 text-subtle">{x.d}</span>
+          <div key={x.t} className="flex flex-col items-center gap-1 rounded-2xl panel px-2 pb-3 pt-2">
+            <span className="grid size-11 place-items-center rounded-xl bg-surface-2">
+              <Icon icon={x.i} size={22} />
+            </span>
+            <span className="mt-1 text-xs font-semibold leading-5">{x.t}</span>
+            <span className="text-2xs leading-4 text-subtle">{x.d}</span>
           </div>
         ))}
       </div>

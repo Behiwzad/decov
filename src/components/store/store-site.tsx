@@ -1,11 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import type { Product, Store } from "@/lib/data";
 import { categories } from "@/lib/data";
 import { ImageSlot } from "@/components/ui/image-slot";
-import { ProductCard } from "@/components/product/product-card";
+import { MotionProductCard } from "@/components/product/motion-product-card";
 import { PlanBadge, StoreAvatar } from "@/components/ui/bits";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +28,7 @@ import { LogoMark } from "@/components/layout/logo";
 
 /**
  * The per-store mini website. Every registered store gets one at
- * decov.ir/@slug; colours follow the store's brand colour.
+ * decov.ir/@slug; colours are Decov's own on every store.
  */
 export function StoreSite({ store, items }: { store: Store; items: Product[] }) {
   const [tab, setTab] = useState<"products" | "about" | "contact">("products");
@@ -47,16 +47,16 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
   };
 
   return (
-    <div style={{ "--brand": store.brand } as CSSProperties}>
+    <div>
       {/* cover */}
       <div className="container-x pt-4 md:pt-6">
-        <div className="relative overflow-hidden rounded-[32px]">
-          <ImageSlot id={store.cover} alt={`کاور ${store.name}`} className="aspect-[16/9] sm:aspect-[21/7]" tone="warm" priority>
-            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, color-mix(in oklab, var(--brand) 55%, black) 0%, transparent 70%)", opacity: 0.85 }} />
+        <div className="relative overflow-hidden rounded-3xl">
+          <ImageSlot id={store.cover} alt={`کاور ${store.name}`} className="aspect-[16/9] sm:aspect-[21/7]" priority>
+            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, var(--bg) 0%, transparent 70%)", opacity: 0.85 }} />
           </ImageSlot>
           <div dir="ltr" className="glass absolute end-4 top-4 flex items-center gap-2 rounded-full py-1.5 pe-1.5 ps-3 text-xs shadow-sm">
             <span className="font-mono">{link}</span>
-            <button type="button" onClick={copy} className="grid size-7 place-items-center rounded-full bg-fg text-bg" aria-label="کپی لینک">
+            <button type="button" onClick={copy} className="grid size-7 place-items-center rounded-full bg-primary-solid text-white" aria-label="کپی لینک">
               <Icon icon={Link01Icon} size={14} />
             </button>
           </div>
@@ -67,13 +67,13 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
           initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 mx-3 -mt-12 rounded-[28px] border border-line bg-surface p-4 md:mx-8 md:-mt-20 md:p-6"
+          className="relative z-10 mx-3 -mt-12 rounded-3xl panel p-4 md:mx-8 md:-mt-20 md:p-6"
         >
           <div className="flex flex-col gap-5 md:flex-row md:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-5">
-              <StoreAvatar store={store} size={88} className="rounded-[26px] ring-1 ring-black/5 max-md:!size-16 max-md:!text-2xl" />
+              <StoreAvatar store={store} size={88} className="rounded-3xl ring-1 ring-line max-md:!size-16 max-md:!text-2xl" />
               <div className="flex min-w-0 flex-col gap-1.5">
-                <h1 className="flex items-center gap-2 text-xl font-extrabold md:text-[28px] md:leading-tight">
+                <h1 className="flex items-center gap-2 text-xl font-extrabold md:text-3xl md:leading-tight">
                   <span className="truncate">{store.name}</span>
                   <PlanBadge plan={store.plan} />
                 </h1>
@@ -82,15 +82,14 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
             </div>
             <div className="flex gap-2">
               <Button
-                size="lg"
+                size="xl"
                 onClick={() => setFollowing((f) => !f)}
                 className={cn("flex-1 text-white md:min-w-36 md:flex-none", following && "!bg-surface-2 !text-fg")}
-                style={following ? undefined : { background: "var(--brand)" }}
               >
                 <Icon icon={following ? Tick02Icon : PlusSignIcon} size={18} />
                 {following ? "دنبال می‌کنید" : "دنبال کردن"}
               </Button>
-              <a href={`tel:${store.phone}`} className="grid size-12 place-items-center rounded-2xl border border-line bg-surface text-fg transition-colors hover:bg-surface-2" aria-label="تماس">
+              <a href={`tel:${store.phone}`} className="grid size-12 place-items-center rounded-2xl panel text-fg transition-colors hover:bg-surface-2" aria-label="تماس">
                 <Icon icon={CallIcon} size={20} />
               </a>
             </div>
@@ -115,7 +114,7 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
         </motion.div>
 
         {ai && (
-          <div className="mx-2 mt-6 flex items-center gap-3 rounded-2xl border border-primary/20 bg-primary-soft px-4 py-3 text-[13px] text-primary md:mx-8">
+          <div className="mx-2 mt-6 flex items-center gap-3 rounded-2xl border border-primary/20 bg-primary-soft px-4 py-3 text-sm text-primary md:mx-8">
             <Icon icon={AiMagicIcon} size={20} />
             <span>
               همه محصولات این فروشگاه را می‌توانید با هوش مصنوعی دکووی <b>روی دیوار و کف اتاق خودتان</b> امتحان کنید.
@@ -135,7 +134,7 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
             ).map(([k, l]) => (
               <button key={k} type="button" onClick={() => setTab(k)} className={cn("relative h-12 px-4 text-sm transition-colors", tab === k ? "font-semibold text-fg" : "text-muted hover:text-fg")}>
                 {l}
-                {tab === k && <motion.span layoutId="store-tab" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full" style={{ background: "var(--brand)" }} />}
+                {tab === k && <motion.span layoutId="store-tab" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full" style={{ background: "var(--primary)" }} />}
               </button>
             ))}
           </div>
@@ -154,8 +153,7 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
                         key={c.slug}
                         type="button"
                         onClick={() => setCat(c.slug)}
-                        className={cn("h-9 rounded-full border px-4 text-[13px] transition-colors", cat === c.slug ? "border-transparent text-white" : "border-line bg-surface text-muted hover:text-fg")}
-                        style={cat === c.slug ? { background: "var(--brand)" } : undefined}
+                        className={cn("h-9 rounded-lg border px-4 text-sm transition-colors", cat === c.slug ? "border-transparent bg-primary-solid text-white" : "border-line bg-surface text-muted hover:text-fg")}
                       >
                         {c.name}
                       </button>
@@ -165,7 +163,7 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
                 <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   <AnimatePresence mode="popLayout">
                     {shown.map((p) => (
-                      <ProductCard key={p.id} product={p} />
+                      <MotionProductCard key={p.id} product={p} />
                     ))}
                   </AnimatePresence>
                 </motion.div>
@@ -176,15 +174,15 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
               <div className="grid gap-8 lg:grid-cols-12">
                 <div className="flex flex-col gap-4 lg:col-span-7">
                   <h2 className="text-xl font-bold">درباره {store.name}</h2>
-                  <p className="text-[15px] leading-9 text-muted">{store.about}</p>
+                  <p className="text-base leading-9 text-muted">{store.about}</p>
                   <div className="mt-2 grid grid-cols-3 gap-3">
                     {[
                       { v: fa(store.since).replace(/٬/g, ""), l: "سال تأسیس" },
                       { v: fa(items.length), l: "محصول فعال" },
                       { v: faDecimal(store.rating), l: "رضایت مشتری" },
                     ].map((s) => (
-                      <div key={s.l} className="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-4">
-                        <span className="text-2xl font-extrabold" style={{ color: "var(--brand)" }}>
+                      <div key={s.l} className="flex flex-col gap-1 rounded-2xl panel p-4">
+                        <span className="text-2xl font-extrabold" style={{ color: "var(--primary)" }}>
                           {s.v}
                         </span>
                         <span className="text-xs text-muted">{s.l}</span>
@@ -192,7 +190,7 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
                     ))}
                   </div>
                 </div>
-                <ImageSlot id={`${store.cover}`} alt={store.name} className="aspect-[4/3] rounded-[28px] lg:col-span-5" tone="warm" />
+                <ImageSlot id={`${store.cover}`} alt={store.name} className="aspect-[4/3] rounded-3xl lg:col-span-5" />
               </div>
             )}
 
@@ -205,8 +203,8 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
                     { i: Clock01Icon, l: "ساعت کاری", v: "شنبه تا پنجشنبه، ۹ تا ۲۰" },
                     { i: Store01Icon, l: "لینک فروشگاه", v: link },
                   ].map((x) => (
-                    <div key={x.l} className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4">
-                      <span className="grid size-11 place-items-center rounded-xl text-white" style={{ background: "var(--brand)" }}>
+                    <div key={x.l} className="flex items-center gap-4 rounded-2xl panel p-4">
+                      <span className="grid size-11 place-items-center icon-tile rounded-xl">
                         <Icon icon={x.i} size={20} />
                       </span>
                       <div className="flex flex-col gap-0.5">
@@ -217,14 +215,14 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
                   ))}
                   <div className="flex gap-2">
                     {[InstagramIcon, TelegramIcon].map((ic, i) => (
-                      <a key={i} href="#" className="grid size-11 place-items-center rounded-xl border border-line bg-surface text-muted hover:text-fg" aria-label="شبکه اجتماعی">
+                      <a key={i} href="#" className="grid size-11 place-items-center rounded-xl panel text-muted hover:text-fg" aria-label="شبکه اجتماعی">
                         <Icon icon={ic} size={19} />
                       </a>
                     ))}
                   </div>
                 </div>
                 {/* stylised map */}
-                <div className="relative min-h-80 overflow-hidden rounded-[28px] border border-line bg-surface-2 lg:col-span-7">
+                <div className="relative min-h-80 overflow-hidden rounded-3xl border border-line bg-surface-2 lg:col-span-7">
                   <div className="absolute inset-0 bg-grid" />
                   <svg className="absolute inset-0 h-full w-full text-line-strong" preserveAspectRatio="none" viewBox="0 0 400 300" aria-hidden>
                     <path d="M0 120 C 120 100 200 180 400 140" stroke="currentColor" strokeWidth="14" fill="none" />
@@ -234,10 +232,10 @@ export function StoreSite({ store, items }: { store: Store; items: Product[] }) 
                   <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full">
                     <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="flex flex-col items-center">
                       <StoreAvatar store={store} size={48} className="ring-4 ring-surface" />
-                      <span className="mt-1 h-3 w-0.5" style={{ background: "var(--brand)" }} />
+                      <span className="mt-1 h-3 w-0.5" style={{ background: "var(--primary)" }} />
                     </motion.div>
                   </div>
-                  <span className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full opacity-20" style={{ background: "var(--brand)" }} />
+                  <span className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full opacity-20" style={{ background: "var(--primary)" }} />
                 </div>
               </div>
             )}

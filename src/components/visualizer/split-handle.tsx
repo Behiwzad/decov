@@ -30,13 +30,13 @@ export function SplitHandle({ value, onChange }: { value: number; onChange: (v: 
             if (e.key === "ArrowRight") onChange(Math.min(98, value + 4));
           }}
         >
-          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" aria-hidden>
             <path d="m9 6-6 6 6 6M15 6l6 6-6 6" />
           </svg>
         </button>
       </div>
-      <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-white">بعد</span>
-      <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">قبل</span>
+      <span className="absolute left-3 top-3 rounded-lg bg-primary-solid px-2.5 py-1 text-xs font-semibold text-white">بعد</span>
+      <span className="absolute right-3 top-3 rounded-lg bg-black/60 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">قبل</span>
     </div>
   );
 }

@@ -172,6 +172,9 @@ export function composite(base: HTMLCanvasElement, out: HTMLCanvasElement, layer
   ctx.putImageData(img, 0, 0);
 }
 
+/** Mask tints, the same pair as the wall and floor labels: brand-500 and violet-500. */
+export const MASK_RGB: Record<"wall" | "floor", [number, number, number]> = { wall: [208, 40, 250], floor: [124, 92, 255] };
+
 /** Tinted overlay showing what the model detected. */
 export function maskOverlay(out: HTMLCanvasElement, masks: { mask: Uint8ClampedArray; rgb: [number, number, number] }[], W: number, H: number) {
   out.width = W;

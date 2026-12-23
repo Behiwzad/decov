@@ -56,6 +56,8 @@ export function Visualizer() {
 
   const [source, setSource] = useState<Source>({ kind: "preset", id: initialRoom });
   const [phase, setPhase] = useState<Phase>("scanning");
+  const [loadedRoom, setLoadedRoom] = useState<RoomId | null>(null);
+  const working = phase === "scanning" || (source.kind === "preset" && loadedRoom !== source.id);
   const [surface, setSurface] = useState<Surface>(initialProduct?.surface[0] ?? "floor");
   const [applied, setApplied] = useState<{ wall: Product | null; floor: Product | null }>(() => ({
     wall: getProduct(params.get("wall") ?? "") ?? null,
@@ -146,14 +148,15 @@ export function Visualizer() {
   return (
     <div className="grid gap-4 lg:h-full lg:grid-cols-[232px_1fr_292px] lg:gap-3 xl:grid-cols-[272px_1fr_340px]">
       {/* ─────────── Rooms panel ─────────── */}
-      <aside className="order-3 flex flex-col gap-4 overflow-hidden rounded-[24px] border border-line bg-surface p-4 lg:order-1">
+      <aside className="order-3 flex flex-col gap-4 overflow-hidden rounded-3xl panel p-4 lg:order-1">
         <PanelTitle icon={Image01Icon}>انتخاب اتاق</PanelTitle>
         <UploadBox onFile={onUpload} />
         <div className="flex items-center justify-between">
           <PanelTitle icon={Image01Icon}>اتاق‌های نمونه</PanelTitle>
-          <span className="text-[11px] text-subtle">{fa(rooms.length + samples.length)} عکس</span>
+          <span className="text-xs text-subtle">{fa(rooms.length + samples.length)} عکس</span>
         </div>
-        <div className="scroll-thin -mx-1 grid max-h-[420px] min-h-0 auto-rows-max grid-cols-2 content-start gap-2 overflow-y-auto p-1 lg:max-h-none lg:flex-1">
+        <div className="scroll-thin -mx-1 max-h-[420px] min-h-0 overflow-y-auto lg:max-h-none lg:flex-1">
+          <div className="grid auto-rows-max grid-cols-2 content-start gap-2 p-1">
           {[
             ...rooms.map((r) => ({ id: `room-${r.id}`, name: r.name, room: r.id as RoomId | null })),
             ...samples.map((x) => ({ ...x, room: null as RoomId | null })),
@@ -169,24 +172,25 @@ export function Visualizer() {
                   else onSample(x.id);
                 }}
                 className={cn(
-                  "group relative block rounded-xl text-start transition-all",
+                  "group relative block rounded-xl text-start transition",
                   on ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : "ring-1 ring-line hover:ring-line-strong",
                 )}
               >
                 <span className="block overflow-hidden rounded-xl">
                   <ImageSlot id={x.id} alt={x.name} label={false} sizes="160px" className="aspect-[4/3] w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
                 </span>
-                <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 rounded-b-xl bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-5 text-[10px] font-medium text-white">
+                <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 rounded-b-xl bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-5 text-2xs font-medium text-white">
                   <span className="truncate">{x.name}</span>
                 </span>
                 {on && (
-                  <span className="absolute end-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-white ring-2 ring-surface">
+                  <span className="absolute end-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary-solid text-white ring-2 ring-surface">
                     <Icon icon={Tick02Icon} size={12} strokeWidth={3} />
                   </span>
                 )}
               </button>
             );
           })}
+          </div>
         </div>
 
         <div className="mt-auto hidden flex-col gap-2 lg:flex">
@@ -198,14 +202,14 @@ export function Visualizer() {
       </aside>
 
       {/* ─────────── Canvas ─────────── */}
-      <section className="relative order-1 flex min-h-[460px] flex-col overflow-hidden rounded-[28px] border border-line bg-gradient-to-b from-surface to-surface-2 lg:order-2">
+      <section className="relative order-1 flex min-h-[460px] flex-col overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-surface to-surface-2 lg:order-2">
         <div className="absolute inset-0 bg-grid opacity-70" />
 
         {/* top toolbar */}
         <div className="relative z-10 flex items-center justify-between gap-2 p-3">
-          <div className="glass flex items-center gap-2 whitespace-nowrap rounded-full border border-line px-3 py-2 text-xs font-medium shadow-sm">
+          <div className="glass flex items-center gap-2 whitespace-nowrap rounded-lg border border-line px-3 py-2 text-xs font-medium shadow-sm">
             <AnimatePresence mode="wait" initial={false}>
-              {phase === "scanning" ? (
+              {working ? (
                 <motion.span key="s" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 text-primary">
                   <Icon icon={ScanIcon} size={16} className="animate-pulse" />
                   در حال تشخیص سطوح…
@@ -265,6 +269,7 @@ export function Visualizer() {
                 onSelect={phase === "ready" ? choose : undefined}
                 labels={phase === "ready" && !clean}
                 maxSide={1400}
+                onLoad={setLoadedRoom}
                 split={phase === "ready" ? split : null}
                 onSplit={setSplit}
               />
@@ -289,7 +294,7 @@ export function Visualizer() {
 
           <AnimatePresence>
             {comparing && (
-              <motion.span initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-fg px-3 py-1.5 text-xs font-medium text-bg">
+              <motion.span initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute left-1/2 top-2 -translate-x-1/2 rounded-lg bg-primary-solid px-3 py-1.5 text-xs font-medium text-white">
                 نمای اصلی اتاق
               </motion.span>
             )}
@@ -306,7 +311,7 @@ export function Visualizer() {
                 onClick={() => choose(s)}
                 className={cn("relative flex h-10 items-center gap-2 rounded-xl px-5 text-sm font-medium transition-colors", surface === s ? "text-white" : "text-muted hover:text-fg")}
               >
-                {surface === s && <motion.span layoutId="surface-pill" className={cn("absolute inset-0 rounded-xl", s === "wall" ? "bg-primary" : "bg-accent")} transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                {surface === s && <motion.span layoutId="surface-pill" className={cn("absolute inset-0 rounded-xl", s === "wall" ? "bg-primary-solid" : "bg-accent-solid")} transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                 <span className="relative flex items-center gap-2">
                   <span className={cn("size-2 rounded-full", surface === s ? "bg-white" : s === "wall" ? "bg-primary" : "bg-accent")} />
                   {s === "wall" ? "دیوار" : "کف"}
@@ -319,14 +324,14 @@ export function Visualizer() {
       </section>
 
       {/* ─────────── Products panel ─────────── */}
-      <aside className="order-2 flex max-h-[640px] flex-col overflow-hidden rounded-[24px] border border-line bg-surface lg:order-3 lg:max-h-none">
+      <aside className="order-2 flex max-h-[640px] flex-col overflow-hidden rounded-3xl panel lg:order-3 lg:max-h-none">
         <ProductPicker surface={surface} applied={applied[surface]} onPick={apply} disabled={phase !== "ready"} />
         <div className="flex flex-col gap-3 border-t border-line p-4">
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted">جمع این طراحی</span>
             <span className="font-extrabold">{total ? toman(total) : "—"}</span>
           </div>
-          <span className="-mt-2 text-[11px] text-subtle">قیمت هر واحد؛ مقدار دقیق در صفحه محصول محاسبه می‌شود.</span>
+          <span className="-mt-2 text-xs text-subtle">قیمت هر واحد؛ مقدار دقیق در صفحه محصول محاسبه می‌شود.</span>
           <Button
             variant="inverse"
             disabled={!total}
@@ -347,7 +352,7 @@ export function Visualizer() {
 
 function PanelTitle({ icon, children }: { icon: Parameters<typeof Icon>[0]["icon"]; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2 text-[13px] font-semibold">
+    <h2 className="flex items-center gap-2 text-sm font-semibold">
       <Icon icon={icon} size={17} className="text-muted" />
       {children}
     </h2>
@@ -360,7 +365,7 @@ function ToolButton({ label, active, children, className, ...rest }: { label: st
       type="button"
       title={label}
       aria-label={label}
-      className={cn("grid size-9 place-items-center rounded-full transition-colors", active ? "bg-fg text-bg" : "text-muted hover:bg-surface-2 hover:text-fg", className)}
+      className={cn("grid size-9 place-items-center rounded-full transition-colors", active ? "bg-primary-solid text-white" : "text-muted hover:bg-surface-2 hover:text-fg", className)}
       {...rest}
     >
       {children}
@@ -368,35 +373,49 @@ function ToolButton({ label, active, children, className, ...rest }: { label: st
   );
 }
 
+/** One quiet row: press it to choose a photo, or drop one on it. */
 function UploadBox({ onFile }: { onFile: (f: File) => void }) {
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        const f = e.dataTransfer.files[0];
-        if (f) onFile(f);
-      }}
-      onClick={() => input.current?.click()}
-      className={cn(
-        "flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-4 text-center transition-colors",
-        over ? "border-primary bg-primary-soft" : "border-line-strong hover:border-primary/50 hover:bg-surface-2",
-      )}
-    >
-      <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
-        <Icon icon={Upload01Icon} size={20} />
-      </span>
-      <span className="text-[13px] font-semibold">عکس اتاق خودت را آپلود کن</span>
-      <span className="text-[11px] text-subtle">JPG یا PNG، حداکثر ۱۲ مگابایت</span>
-      <input ref={input} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={() => input.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          const f = e.dataTransfer.files[0];
+          if (f) onFile(f);
+        }}
+        className={cn(
+          "group flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start transition-colors",
+          over ? "border-primary bg-primary-soft" : "border-line bg-surface-2 hover:border-line-strong",
+        )}
+      >
+        <Icon icon={Upload01Icon} size={20} className="shrink-0 text-primary transition-transform duration-200 group-hover:-translate-y-0.5" />
+        <span className="flex min-w-0 flex-col whitespace-nowrap">
+          <span className="text-sm font-semibold">{over ? "عکس را همین‌جا رها کن" : "آپلود عکس اتاق"}</span>
+          <span className="text-xs text-muted">JPG یا PNG تا ۱۲ مگابایت</span>
+        </span>
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = ""; // so the same photo can be chosen again
+          if (f) onFile(f);
+        }}
+      />
+    </>
   );
 }
 
@@ -408,16 +427,16 @@ function SurfaceRow({ surface, active, product, ready, onClick, onClear }: { sur
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => e.key === "Enter" && onClick()}
-      className={cn("flex items-center gap-3 rounded-2xl border p-2.5 transition-all", active ? (wall ? "border-primary bg-primary-soft" : "border-accent bg-accent-soft") : "border-line hover:bg-surface-2")}
+      className={cn("flex items-center gap-3 rounded-2xl border p-2.5 transition", active ? (wall ? "border-primary bg-primary-soft" : "border-accent bg-accent-soft") : "border-line hover:bg-surface-2")}
     >
-      <span className="size-10 shrink-0 rounded-xl ring-1 ring-black/5" style={product ? textureStyle(product.texture, 30) : { background: wall ? "var(--primary-soft)" : "var(--accent-soft)" }} />
+      <span className="size-10 shrink-0 rounded-xl ring-1 ring-line" style={product ? textureStyle(product.texture, 30) : { background: wall ? "var(--primary-soft)" : "var(--accent-soft)" }} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-1.5 text-xs font-semibold">
           <span className={cn("size-1.5 rounded-full", wall ? "bg-primary" : "bg-accent")} />
           {wall ? "دیوار" : "کف"}
           {ready && <span className="font-normal text-subtle">· دقت {wall ? "۹۷٪" : "۹۵٪"}</span>}
         </span>
-        <span className="truncate text-[11px] text-muted">{product ? product.name : "بدون تغییر"}</span>
+        <span className="truncate text-xs text-muted">{product ? product.name : "بدون تغییر"}</span>
       </div>
       {product && (
         <button
@@ -475,7 +494,7 @@ function ProductPicker({ surface, applied, onPick, disabled }: { surface: Surfac
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="جستجو…"
-            className="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-[13px] outline-none transition-colors placeholder:text-subtle focus:border-primary focus:bg-surface"
+            className="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-sm transition-colors placeholder:text-subtle focus:border-primary focus:bg-surface"
           />
         </div>
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
@@ -484,7 +503,7 @@ function ProductPicker({ surface, applied, onPick, disabled }: { surface: Surfac
               key={c.slug}
               type="button"
               onClick={() => setCat(c.slug)}
-              className={cn("h-8 shrink-0 rounded-full px-3 text-xs transition-colors", cat === c.slug ? "bg-fg text-bg" : "bg-surface-2 text-muted hover:text-fg")}
+              className={cn("h-8 shrink-0 rounded-lg px-3 text-xs transition-colors", cat === c.slug ? "bg-primary-solid text-white" : "bg-surface-2 text-muted hover:text-fg")}
             >
               {c.name}
             </button>
@@ -524,7 +543,7 @@ function ProductPicker({ surface, applied, onPick, disabled }: { surface: Surfac
                   on ? (surface === "wall" ? "bg-primary-soft ring-1 ring-primary/30" : "bg-accent-soft ring-1 ring-accent/30") : "hover:bg-surface-2",
                 )}
               >
-                <span className="relative size-14 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/5">
+                <span className="relative size-14 shrink-0 overflow-hidden rounded-xl ring-1 ring-line">
                   <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-110" style={textureStyle(p.texture, 40)} />
                   {on && (
                     <span className="absolute inset-0 grid place-items-center bg-black/30 text-white">
@@ -533,8 +552,8 @@ function ProductPicker({ surface, applied, onPick, disabled }: { surface: Surfac
                   )}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="truncate text-[13px] font-semibold">{p.name}</span>
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted">
+                  <span className="truncate text-sm font-semibold">{p.name}</span>
+                  <span className="flex items-center gap-1.5 text-xs text-muted">
                     <StoreAvatar store={st} size={16} />
                     <span className="truncate">{st.name}</span>
                   </span>
@@ -587,9 +606,9 @@ function DownloadMenu({ enabled, onPick }: { enabled: boolean; onPick: (f: Expor
             animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="absolute end-0 top-11 z-30 flex w-56 flex-col gap-0.5 rounded-2xl border border-line bg-surface p-1.5 shadow-lg"
+            className="absolute end-0 top-11 z-30 flex w-56 flex-col gap-0.5 rounded-2xl popover p-1.5"
           >
-            <span className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium text-subtle">دانلود نتیجه</span>
+            <span className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-subtle">دانلود نتیجه</span>
             {items.map((x) => (
               <button
                 key={x.f}
@@ -601,8 +620,8 @@ function DownloadMenu({ enabled, onPick }: { enabled: boolean; onPick: (f: Expor
                 className="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-start transition-colors hover:bg-surface-2"
               >
                 <span className="flex flex-col">
-                  <span className="text-[13px] font-semibold">{x.l}</span>
-                  <span className="text-[11px] text-muted">{x.d}</span>
+                  <span className="text-sm font-semibold">{x.l}</span>
+                  <span className="text-xs text-muted">{x.d}</span>
                 </span>
                 <Icon icon={Download01Icon} size={16} className="text-subtle" />
               </button>

@@ -34,15 +34,15 @@ export function JoinForm() {
 
   if (done)
     return (
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto flex max-w-lg flex-col items-center rounded-[28px] border border-line bg-surface px-6 py-12 text-center">
-        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.1 }} className="grid size-16 place-items-center rounded-full bg-success text-white">
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto flex max-w-lg flex-col items-center rounded-3xl panel px-6 py-12 text-center">
+        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.1 }} className="grid size-16 place-items-center rounded-full bg-success text-bg">
           <Icon icon={CheckmarkCircle02Icon} size={34} />
         </motion.span>
         <h2 className="mt-6 text-2xl font-extrabold">درخواستت ثبت شد</h2>
         <p className="mt-2 text-sm leading-7 text-muted">
           کارشناسان دکووی ظرف ۲۴ ساعت با شماره <span dir="ltr">{toLatin(f.phone)}</span> تماس می‌گیرند. پنل مدیریت فروشگاه به‌زودی در دسترس قرار می‌گیرد.
         </p>
-        <span dir="ltr" className="mt-5 rounded-full bg-surface-2 px-4 py-2 font-sans text-sm font-medium">
+        <span dir="ltr" className="mt-5 rounded-lg bg-surface-2 px-4 py-2 font-sans text-sm font-medium">
           decov.ir/@{slug}
         </span>
         <ButtonLink href="/" className="mt-6">
@@ -60,7 +60,7 @@ export function JoinForm() {
           if (!ok) return setTried(true);
           setDone(true);
         }}
-        className="flex flex-col gap-6 rounded-[24px] border border-line bg-surface p-5 md:p-7"
+        className="flex flex-col gap-6 rounded-3xl panel p-5 md:p-7"
       >
         <Group title="مشخصات فروشگاه">
           <Field label="نام فروشگاه" error={show("name")}>
@@ -70,7 +70,7 @@ export function JoinForm() {
             <div dir="ltr" className="input flex items-center gap-0 px-0 focus-within:border-primary">
               <span className="ps-4 font-sans text-sm text-subtle">decov.ir/@</span>
               <input
-                className="h-full min-w-0 flex-1 bg-transparent pe-4 font-sans text-sm outline-none"
+                className="h-full min-w-0 flex-1 bg-transparent pe-4 font-sans text-sm"
                 value={f.slug}
                 onChange={(e) => setF({ ...f, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
                 placeholder="your-store"
@@ -91,7 +91,7 @@ export function JoinForm() {
                   key={c.slug}
                   type="button"
                   onClick={() => setCats(on ? cats.filter((x) => x !== c.slug) : [...cats, c.slug])}
-                  className={cn("flex h-10 items-center gap-1.5 rounded-full border px-4 text-[13px] font-medium transition-colors", on ? "border-primary bg-primary text-white" : "border-line hover:border-line-strong")}
+                  className={cn("flex h-10 items-center gap-1.5 rounded-lg border px-4 text-sm font-medium transition-colors", on ? "border-primary bg-primary-solid text-white" : "border-line hover:border-line-strong")}
                 >
                   {on && <Icon icon={CheckmarkCircle02Icon} size={15} />}
                   {c.name}
@@ -112,14 +112,14 @@ export function JoinForm() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
           <p className="text-xs text-subtle">با ثبت درخواست، قوانین فروشندگان دکووی را می‌پذیری.</p>
-          <Button type="submit" size="lg">
+          <Button type="submit" size="xl">
             ثبت درخواست
             <Icon icon={ArrowLeft01Icon} size={18} />
           </Button>
         </div>
       </form>
 
-      <aside className="sticky top-24 flex flex-col gap-3 rounded-[24px] border border-line bg-surface p-5">
+      <aside className="sticky top-24 flex flex-col gap-3 rounded-3xl panel p-5">
         <h2 className="text-base font-bold">انتخاب پلن</h2>
         {plans.map((p) => {
           const on = plan === p.id;
@@ -136,7 +136,7 @@ export function JoinForm() {
         })}
         <AnimatePresence mode="wait">
           <motion.div key={f.name + plan} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 flex items-center gap-3 rounded-2xl bg-surface-2 p-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-lg font-bold text-white">{f.name.trim()[0] ?? "د"}</span>
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-solid text-lg font-bold text-white">{f.name.trim()[0] ?? "د"}</span>
             <span className="flex min-w-0 flex-col">
               <span className="flex items-center gap-1.5 truncate text-sm font-bold">
                 {f.name.trim() || "نام فروشگاه"}
@@ -148,7 +148,7 @@ export function JoinForm() {
             </span>
           </motion.div>
         </AnimatePresence>
-        <p className="text-[11px] leading-5 text-subtle">پیش‌نمایش کارت فروشگاه تو در بازار دکووی</p>
+        <p className="text-xs leading-5 text-subtle">پیش‌نمایش کارت فروشگاه تو در بازار دکووی</p>
       </aside>
     </div>
   );
@@ -169,7 +169,7 @@ function Group({ title, error, children }: { title: string; error?: string; chil
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="text-[13px] font-medium">{label}</span>
+      <span className="text-sm font-medium">{label}</span>
       {children}
       {error && <span className="text-xs text-danger">{error}</span>}
     </label>

@@ -1,78 +1,71 @@
 @import "tailwindcss";
+@import "./palette.css";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* ───────────────────────── Design tokens ───────────────────────── */
+/* ───────────────────────── Design tokens ─────────────────────────
+   The site is dark only. Quiet glass on dark indigo; full-strength
+   Decov fuchsia only on the logo and the main action, muted steps of it elsewhere. Every value is a step of palette.css or a
+   mix of two steps, so two brand colours drive the whole site. */
 :root {
-  /* neutrals are spaced so every adjacent pair stays distinguishable (bg ≠ surface ≠ surface-2) */
-  --bg: #eef0f4;
-  --surface: #ffffff;
-  --surface-2: #e8ebf0;
-  --surface-3: #dde1e8;
-  --line: #d9dee6;
-  --line-strong: #c3cad5;
-  --fg: #0a0c11;
-  --muted: #464e5c;   /* 8.1:1 on white */
-  --subtle: #69717f;  /* 4.9:1 on white */
+  --bg: color-mix(in oklab, var(--color-neutral-950), var(--color-violet-950) 26%);
+  --surface: color-mix(in oklab, var(--color-neutral-900), var(--color-violet-950) 28%);
+  --surface-2: color-mix(in oklab, var(--color-neutral-900), var(--color-violet-900) 30%);
+  --surface-3: color-mix(in oklab, var(--color-neutral-800), var(--color-violet-900) 34%);
+  --line: color-mix(in oklab, var(--color-violet-100) 10%, transparent);
+  --line-strong: color-mix(in oklab, var(--color-violet-100) 24%, transparent);
+  --fg: color-mix(in oklab, var(--color-neutral-50), var(--color-violet-100) 30%);
+  --muted: color-mix(in oklab, var(--color-neutral-400), var(--color-violet-200) 45%);
+  --subtle: color-mix(in oklab, var(--color-neutral-400), var(--color-violet-300) 25%);
 
-  --primary: #1f5eff;
-  --primary-hover: #1749d6;
-  --primary-fg: #ffffff;
-  --primary-soft: #e3eaff;
-  --primary-deep: #0b2a8a;
+  --primary: color-mix(in oklab, var(--color-brand-300), var(--color-brand-400) 55%);        /* text, icons, thin lines */
+  --primary-solid: var(--color-brand-600);  /* fills that carry white text */
+  --primary-hover: var(--color-brand-700);
+  --primary-fg: var(--color-white);
+  --primary-soft: color-mix(in oklab, var(--color-brand-400) 15%, transparent);
+  --primary-deep: var(--color-brand-800);
 
-  --accent: #f05a0a;
-  --accent-soft: #ffeadb;
-  --accent-deep: #8a2e00;
+  --accent: var(--color-violet-300);
+  --accent-solid: var(--color-violet-600);
+  --accent-soft: color-mix(in oklab, var(--color-violet-400) 16%, transparent);
+  --accent-deep: var(--color-violet-900);
 
-  --success: #0e8a43;
-  --success-soft: #dff3e7;
-  --danger: #d93036;
-  --warning: #d98a00;
+  /* Decov fuchsia is loud, so it is kept for the logo and the main action only */
+  --cta: var(--color-brand-600);
+  --cta-edge: color-mix(in oklab, var(--color-brand-600), var(--color-brand-500) 60%);
 
-  /* quiet, tight shadows — depth comes from borders, not haze */
-  --shadow-xs: 0 1px 1px rgb(16 24 40 / 0.04);
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
-  --shadow-md: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 12px -4px rgb(16 24 40 / 0.08);
-  --shadow-lg: 0 1px 2px rgb(16 24 40 / 0.05), 0 8px 20px -8px rgb(16 24 40 / 0.12);
+  --success: var(--color-success-400);
+  --success-soft: color-mix(in oklab, var(--color-success-400) 14%, transparent);
+  --danger: var(--color-error-400);
+  --warning: var(--color-warning-300);
 
-  --grid-line: rgb(15 23 42 / 0.05);
-  color-scheme: light;
+  /* glass: fill, hairline, and the light that catches its top edge */
+  --glass: color-mix(in oklab, var(--surface) 70%, transparent);
+  --glass-line: color-mix(in oklab, var(--color-violet-100) 13%, transparent);
+  --glass-edge: color-mix(in oklab, var(--color-white) 9%, transparent);
+  --panel-from: color-mix(in oklab, var(--color-violet-200) 9%, var(--bg));
+  --panel-to: color-mix(in oklab, var(--color-violet-200) 5%, var(--bg));
+  --popover: var(--surface);
+
+  /* the single soft light at the top of a page, and the tinted plate */
+  --horizon: color-mix(in oklab, var(--color-violet-400) 9%, transparent);
+  --tint-from: color-mix(in oklab, var(--color-brand-900) 42%, var(--bg));
+  --tint-to: color-mix(in oklab, var(--color-brand-900) 42%, var(--bg));
+  --title-from: var(--fg);
+  --title-to: var(--fg);
+
+  --shadow-color: var(--color-black);
+  --shadow-near: 24%;
+  --shadow-far: 34%;
+  --selection-bg: var(--color-brand-800);
+  --selection-fg: var(--color-brand-50);
+  color-scheme: dark;
 }
 
-.dark {
-  --bg: #07080b;
-  --surface: #12151b;
-  --surface-2: #1b1f27;
-  --surface-3: #252a34;
-  --line: #2a2f3a;
-  --line-strong: #3a414e;
-  --fg: #f4f6f9;
-  --muted: #b3bac6;
-  --subtle: #8a92a0;
-
-  --primary: #5584ff;
-  --primary-hover: #7399ff;
-  --primary-fg: #ffffff;
-  --primary-soft: rgb(85 132 255 / 0.16);
-  --primary-deep: #0a1f66;
-
-  --accent: #ff7a2e;
-  --accent-soft: rgb(255 122 46 / 0.16);
-  --accent-deep: #6e2400;
-
-  --success: #3ccb7f;
-  --success-soft: rgb(60 203 127 / 0.16);
-  --danger: #ff5a5f;
-  --warning: #f5a524;
-
-  --shadow-xs: 0 1px 1px rgb(0 0 0 / 0.3);
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
-  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px -4px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -8px rgb(0 0 0 / 0.5);
-
-  --grid-line: rgb(255 255 255 / 0.045);
-  color-scheme: dark;
+:root {
+  --z-dropdown: 40;
+  --z-sticky: 50;
+  --z-overlay: 60;
+  --z-modal: 70;
+  --z-toast: 100;
 }
 
 @theme inline {
@@ -90,6 +83,8 @@
   --color-primary-fg: var(--primary-fg);
   --color-primary-soft: var(--primary-soft);
   --color-primary-deep: var(--primary-deep);
+  --color-primary-solid: var(--primary-solid);
+  --color-accent-solid: var(--accent-solid);
   --color-accent: var(--accent);
   --color-accent-deep: var(--accent-deep);
   --color-accent-soft: var(--accent-soft);
@@ -98,20 +93,35 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
 
-  --shadow-xs: var(--shadow-xs);
-  --shadow-sm: var(--shadow-sm);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
+  --shadow-xs: 0 1px 1px color-mix(in oklab, var(--shadow-color) var(--shadow-near), transparent);
+  --shadow-sm: 0 1px 2px color-mix(in oklab, var(--shadow-color) var(--shadow-near), transparent);
+  --shadow-md: 0 1px 2px color-mix(in oklab, var(--shadow-color) var(--shadow-near), transparent), 0 4px 12px -4px color-mix(in oklab, var(--shadow-color) var(--shadow-far), transparent);
+  --shadow-lg: 0 1px 2px color-mix(in oklab, var(--shadow-color) var(--shadow-near), transparent), 0 12px 24px -10px color-mix(in oklab, var(--shadow-color) var(--shadow-far), transparent);
 
   /* Geist only carries Latin glyphs, so English text uses it and Persian falls through to Yekan Bakh */
   --font-sans: var(--font-geist), var(--font-yekan), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist), var(--font-yekan), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-4xl: 2rem;
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 0.75rem;
+
+  /* soft corners; `inset` is concentric with a 3xl card padded by 8px + 1px border */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 1.5rem;
+  --radius-inset: calc(1.25rem - 9px);
 
   --animate-marquee: marquee 40s linear infinite;
   --animate-scan: scan 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   --animate-float: float 6s ease-in-out infinite;
+  --animate-breathe: breathe 9s ease-in-out infinite;
+  --animate-tags: tags 16s linear infinite;
+  --animate-corner: corner 1.6s ease-in-out infinite both;
+  --animate-veil: veil 0.2s ease-out;
+  --animate-sending: sending 1.4s ease-in-out infinite;
   --animate-shimmer: shimmer 2.2s linear infinite;
 }
 
@@ -129,6 +139,25 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
+@keyframes breathe {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.08; }
+}
+/* one 88px pattern cell */
+@keyframes tags {
+  to { transform: translate3d(88px, 88px, 0); }
+}
+@keyframes corner {
+  0%, 60%, 100% { opacity: 0.25; }
+  25% { opacity: 1; }
+}
+@keyframes veil {
+  from { opacity: 0; }
+}
+@keyframes sending {
+  from { transform: translateX(200%); }
+  to { transform: translateX(-100%); }
+}
 @keyframes shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
@@ -143,6 +172,7 @@
   }
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable; /* no sideways jump when a menu locks the scroll */
     -webkit-tap-highlight-color: transparent;
   }
   body {
@@ -151,31 +181,17 @@
     font-feature-settings: "ss01", "kern";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: color-mix(in oklab, var(--primary) 25%, transparent);
+    background: var(--selection-bg);
+    color: var(--selection-fg);
   }
   :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
-    border-radius: 8px;
   }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-/* theme switch: avoid every element animating its colour on toggle */
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: none !important;
 }
 
 /* ───────────────────────── Utilities ───────────────────────── */
@@ -195,11 +211,124 @@
   background-size: 18px 18px;
 }
 
-@utility mask-fade-b {
-  mask-image: linear-gradient(to bottom, black 55%, transparent);
-}
 @utility mask-fade-x {
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* card: a translucent plate, hairline border, light on its top edge */
+@utility panel {
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(to bottom, var(--panel-from), var(--panel-to));
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow-xs);
+}
+
+/* menus: opaque, because they sit on other glass and on text */
+@utility popover {
+  border: 1px solid var(--glass-line);
+  background: var(--popover);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow-lg);
+}
+
+/* main action: the one place Decov fuchsia fills a surface */
+@utility action {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--color-white) 16%, transparent), transparent) var(--cta);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--color-black) 60%, transparent), 0 0 0 1px var(--cta-edge), inset 0 1px 0 color-mix(in oklab, var(--color-white) 20%, transparent);
+  &:hover { filter: brightness(1.1); }
+  &:active { filter: brightness(0.95); }
+}
+
+/* shelves far below the fold are laid out only when they come near the screen */
+@utility lazy-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 26rem;
+}
+
+/* icon tile: the fancy button finish, a fine tile lattice that fades toward the icon's foot, and a thin frame set off by a gap */
+@utility icon-tile {
+  position: relative;
+  isolation: isolate;
+  color: var(--color-white);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--color-white) 16%, transparent), transparent) var(--cta);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 24%, transparent),
+    0 0 0 1px var(--cta-edge),
+    0 0 0 4px var(--surface),
+    0 0 0 5px var(--line-strong),
+    0 3px 6px 4px color-mix(in oklab, var(--color-black) 30%, transparent);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='24'%3E%3Cpath d='M7 0v8M7 8l7 4M7 8l-7 4M0 12v8M14 12v8M0 20l7 4M14 20l-7 4' fill='none' stroke='white' stroke-opacity='.28'/%3E%3C/svg%3E") center / 14px 24px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+  }
+}
+
+/* second action: a small glass plate */
+@utility action-quiet {
+  border: 1px solid var(--glass-line);
+  background: var(--primary-soft);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--color-black) 40%, transparent), inset 0 1px 0 var(--glass-edge);
+  &:hover { border-color: var(--line-strong); background: color-mix(in oklab, var(--primary) 16%, transparent); }
+}
+
+/* tinted plate for the one block that should stand out */
+@utility tint {
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(to left, var(--tint-from), var(--tint-to));
+}
+
+/* discount coupon: a neutral ticket with two punched notches and a perforated line. --cut is the line's distance from the start edge */
+@utility coupon {
+  --cut: 5rem;
+  --hole: 0.75rem;
+  background: color-mix(in oklab, var(--color-neutral-200) 11%, var(--bg));
+  mask-image:
+    radial-gradient(circle var(--hole) at 0 var(--cut), transparent 97%, black),
+    radial-gradient(circle var(--hole) at 100% var(--cut), transparent 97%, black);
+  mask-composite: intersect;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 1.25rem;
+    top: var(--cut);
+    border-top: 2px dashed var(--line-strong);
+  }
+  @media (width >= 64rem) {
+    --cut: 13.5rem;
+    mask-image:
+      radial-gradient(circle var(--hole) at calc(100% - var(--cut)) 0, transparent 97%, black),
+      radial-gradient(circle var(--hole) at calc(100% - var(--cut)) 100%, transparent 97%, black);
+    &::after {
+      inset-block: 1.25rem;
+      inset-inline: var(--cut) auto;
+      border-top: 0;
+      border-inline-start: 2px dashed var(--line-strong);
+    }
+  }
+}
+
+/* previous / next: an opaque disc that fills with the brand colour on hover */
+@utility slide-arrow {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow-md);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, scale 0.2s, opacity 0.2s;
+  &:hover { background: var(--primary-solid); border-color: var(--primary-solid); color: var(--primary-fg); scale: 1.06; }
+  &:active { scale: 0.95; }
+}
+
+/* page titles only */
+@utility text-soft {
+  color: transparent;
+  background: linear-gradient(to left, var(--title-from), var(--title-to)) text;
+  @media (forced-colors: active) { color: CanvasText; }
 }
 
 @utility no-scrollbar {
@@ -207,18 +336,12 @@
   &::-webkit-scrollbar { display: none; }
 }
 
+/* frosted glass over photos and moving content */
 @utility glass {
-  background: color-mix(in oklab, var(--surface) 84%, transparent);
-  backdrop-filter: saturate(180%) blur(16px);
-}
-
-/* header: a whiter, airier frosted glass */
-@utility header-glass {
-  background: rgb(255 255 255 / 0.78);
-  backdrop-filter: saturate(200%) blur(28px);
-  .dark & {
-    background: rgb(14 16 21 / 0.78);
-  }
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow-md);
+  backdrop-filter: blur(20px) saturate(160%);
 }
 
 /* vertical rhythm — everything snaps to an 8px scale */
@@ -233,12 +356,11 @@
   text-wrap: balance;
 }
 
-/* section badge */
 .input {
   height: 3rem;
   width: 100%;
-  border-radius: 0.875rem;
-  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line-strong);
   background: var(--surface);
   padding-inline: 1rem;
   font-size: 0.875rem;
@@ -251,23 +373,6 @@
 .input:hover { border-color: var(--line-strong); }
 .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent); }
 
-.eyebrow {
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    linear-gradient(120deg, color-mix(in oklab, var(--primary) 55%, var(--line)), var(--line) 40%, var(--line) 60%, color-mix(in oklab, var(--accent) 55%, var(--line))) border-box;
-  border: 1px solid transparent;
-  box-shadow: var(--shadow-xs);
-}
-.eyebrow-shine {
-  inset-inline-start: -60%;
-  background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--primary) 18%, transparent), transparent);
-  animation: eyebrow-shine 5.5s cubic-bezier(.4,0,.2,1) infinite 1s;
-}
-@keyframes eyebrow-shine {
-  0% { transform: translateX(0); }
-  30%, 100% { transform: translateX(-340%); }
-}
-
 /* range slider */
 .range { appearance: none; height: 20px; background: transparent; }
 .range::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: var(--surface-3); }
@@ -279,28 +384,10 @@
 .range-dual { position: absolute; inset: 0; width: 100%; appearance: none; background: transparent; pointer-events: none; margin: 0; }
 .range-dual::-webkit-slider-runnable-track { background: transparent; height: 24px; }
 .range-dual::-moz-range-track { background: transparent; }
-.range-dual::-webkit-slider-thumb { appearance: none; pointer-events: auto; margin-top: 5px; width: 14px; height: 14px; border-radius: 99px; background: var(--surface); border: 2px solid var(--primary); box-shadow: 0 1px 2px rgb(15 23 42 / 0.2); cursor: grab; transition: box-shadow 0.2s; }
+.range-dual::-webkit-slider-thumb { appearance: none; pointer-events: auto; margin-top: 5px; width: 14px; height: 14px; border-radius: 99px; background: var(--surface); border: 2px solid var(--primary); box-shadow: var(--shadow-sm); cursor: grab; transition: box-shadow 0.2s; }
 .range-dual::-moz-range-thumb { pointer-events: auto; width: 10px; height: 10px; border-radius: 99px; background: var(--surface); border: 2px solid var(--primary); cursor: grab; }
 .range-dual:hover::-webkit-slider-thumb, .range-dual:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent); }
 .range-dual:active::-webkit-slider-thumb { cursor: grabbing; }
-
-/* hero backdrop: room-corner faces "materialise" as the scan passes (14s loop) */
-.bd-face { opacity: 0; animation: bd-face 14s ease-in-out infinite both; }
-@keyframes bd-face {
-  0% { opacity: 0; }
-  3% { opacity: 1; }
-  32% { opacity: 1; }
-  44% { opacity: 0; }
-  100% { opacity: 0; }
-}
-.bd-scan { animation: bd-scan 14s linear infinite; }
-@keyframes bd-scan {
-  0% { transform: translateX(1680px); opacity: 0; }
-  2% { opacity: 1; }
-  78% { opacity: 1; }
-  80% { transform: translateX(0); opacity: 0; }
-  100% { transform: translateX(0); opacity: 0; }
-}
 
 /* site scrollbar: a slim rounded thumb that floats on the page */
 ::-webkit-scrollbar { width: 12px; height: 12px; }
@@ -318,9 +405,18 @@
 }
 
 /* thin, quiet scrollbars inside panels */
+/* the scroller itself runs left to right, which puts its bar on the right; its content stays right to left */
 .scroll-thin {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+  direction: ltr;
+  overscroll-behavior: contain;
+}
+.scroll-thin > * { direction: rtl; }
+.scroll-thin::-webkit-scrollbar { width: 10px; }
+.scroll-thin::-webkit-scrollbar-button { display: none; }
+.scroll-thin::-webkit-scrollbar-track { margin-block: 10px; }
+.scroll-thin::-webkit-scrollbar-thumb { border-width: 3px; }
+@supports (-moz-appearance: none) {
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {

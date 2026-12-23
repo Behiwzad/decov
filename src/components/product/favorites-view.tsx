@@ -5,7 +5,7 @@ import { addToCart, toast } from "@/lib/cart";
 import { getProduct, type Product } from "@/lib/data";
 import { useFavorites } from "@/lib/favorites";
 import { fa } from "@/lib/utils";
-import { ProductCard } from "./product-card";
+import { MotionProductCard } from "./motion-product-card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, AiMagicIcon, ShoppingBag01Icon } from "@/components/ui/icon";
@@ -53,17 +53,17 @@ export function FavoritesView() {
       </div>
 
       {!mounted ? (
-        <div className="h-80 animate-pulse rounded-[28px] bg-surface" />
+        <div className="h-80 animate-pulse rounded-3xl bg-surface" />
       ) : items.length ? (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
           <AnimatePresence initial={false}>
             {items.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <MotionProductCard key={p.id} product={p} />
             ))}
           </AnimatePresence>
         </div>
       ) : (
-        <EmptyState kind="search" title="هنوز چیزی را نپسندیده‌ای" desc="روی آیکون قلب هر محصول بزن تا برای مقایسه و خرید بعدی اینجا ذخیره شود." className="rounded-[28px] border border-dashed border-line-strong">
+        <EmptyState kind="search" title="هنوز چیزی را نپسندیده‌ای" desc="روی آیکون قلب هر محصول بزن تا برای مقایسه و خرید بعدی اینجا ذخیره شود." className="rounded-3xl border border-dashed border-line-strong">
           <ButtonLink href="/products">مشاهده محصولات</ButtonLink>
         </EmptyState>
       )}

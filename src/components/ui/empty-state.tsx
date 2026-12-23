@@ -48,8 +48,8 @@ function Illustration({ kind }: { kind: Kind }) {
         />
         <Prop kind={kind} />
       </svg>
-      <span className="absolute -start-2 top-6 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">دیوار</span>
-      <span className="absolute -end-1 bottom-6 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-white">کف</span>
+      <span className="absolute -start-2 top-6 rounded-lg bg-primary-solid px-2 py-0.5 text-2xs font-bold text-white">دیوار</span>
+      <span className="absolute -end-1 bottom-6 rounded-lg bg-accent-solid px-2 py-0.5 text-2xs font-bold text-white">کف</span>
     </div>
   );
 }

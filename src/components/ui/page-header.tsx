@@ -2,7 +2,7 @@ import { ArchBackdrop } from "./arch-backdrop";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, ArrowLeft01Icon } from "./icon";
-import { Reveal } from "./motion";
+import { cn } from "@/lib/utils";
 
 export function Breadcrumbs({ crumbs }: { crumbs: { href?: string; label: string }[] }) {
   return (
@@ -25,14 +25,14 @@ export function Breadcrumbs({ crumbs }: { crumbs: { href?: string; label: string
 
 export function PageHeader({ crumbs, title, desc, action }: { crumbs: { href?: string; label: string }[]; title: ReactNode; desc?: ReactNode; action?: ReactNode }) {
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative isolate">
       <ArchBackdrop />
       <div className="container-x flex flex-col gap-5 pb-10 pt-8 md:flex-row md:items-end md:justify-between md:pb-12 md:pt-12">
-        <Reveal className="flex max-w-2xl flex-col gap-4">
+        <div className="flex max-w-2xl flex-col gap-4">
           <Breadcrumbs crumbs={crumbs} />
-          <h1 className="text-3xl font-extrabold tracking-tight md:text-[40px] md:leading-[1.3]">{title}</h1>
-          {desc && <p className="text-[15px] leading-8 text-muted">{desc}</p>}
-        </Reveal>
+          <h1 className={cn("text-3xl font-bold md:text-4xl md:leading-[1.3]", typeof title === "string" && "text-soft")}>{title}</h1>
+          {desc && <p className="text-base leading-8 text-muted">{desc}</p>}
+        </div>
         {action}
       </div>
     </section>

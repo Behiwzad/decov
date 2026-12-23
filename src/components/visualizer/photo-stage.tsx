@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Product, Surface } from "@/lib/data";
-import { composite, maskOverlay, polygonMask, soften, textureTile, toCanvas, type Layer } from "@/lib/compose";
+import { composite, MASK_RGB, maskOverlay, polygonMask, soften, textureTile, toCanvas, type Layer } from "@/lib/compose";
 import { segmentRoom, type RoomMasks } from "@/lib/segformer";
 import { MOCK_MASKS } from "@/lib/segment-mock";
 import { cn, fa } from "@/lib/utils";
@@ -173,8 +173,8 @@ export function PhotoStage({
   useEffect(() => {
     if (!masks || !overlay.current) return;
     const list: { mask: Uint8ClampedArray; rgb: [number, number, number] }[] = [];
-    if (masks.wall) list.push({ mask: masks.wall, rgb: [31, 94, 255] });
-    if (masks.floor) list.push({ mask: masks.floor, rgb: [255, 106, 26] });
+    if (masks.wall) list.push({ mask: masks.wall, rgb: MASK_RGB.wall });
+    if (masks.floor) list.push({ mask: masks.floor, rgb: MASK_RGB.floor });
     maskOverlay(overlay.current, list, masks.width, masks.height);
   }, [masks]);
 
@@ -237,7 +237,7 @@ export function PhotoStage({
                     <span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${status.pct}%` }} />
                   </span>
                 )}
-                <span className="mt-1 text-[10px] text-white/55">فقط بار اول (~۲۹ مگابایت)؛ پردازش روی دستگاه خودت انجام می‌شود.</span>
+                <span className="mt-1 text-2xs text-white/55">فقط بار اول (~۲۹ مگابایت)؛ پردازش روی دستگاه خودت انجام می‌شود.</span>
               </div>
             </motion.div>
           )}
@@ -249,7 +249,7 @@ export function PhotoStage({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           className={cn(
-            "glass absolute bottom-3 left-1/2 flex max-w-[92%] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] shadow-sm",
+            "glass absolute bottom-3 left-1/2 flex max-w-[92%] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs shadow-sm",
             status.s === "error" || (status.s === "ready" && status.engine === "mock") ? "border-warning/40 text-fg" : "border-line text-muted",
           )}
         >

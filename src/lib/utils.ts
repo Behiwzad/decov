@@ -22,3 +22,6 @@ export function faCompact(n: number) {
   if (n >= 1000) return `${faDecimal(n / 1000)} هزار`;
   return fa(n);
 }
+
+/** Same spelling for what people type and what the catalogue stores: Arabic ي/ك, half-spaces, extra blanks. */
+export const normalizeFa = (s: string) => s.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\u200c\s]+/g, " ").trim();

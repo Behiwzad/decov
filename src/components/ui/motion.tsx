@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, motion, useInView, useMotionValue, useTransform, type HTMLMotionProps } from "motion/react";
-import { Children, isValidElement, useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -74,47 +74,6 @@ export function Counter({ to, suffix = "", className }: { to: number; suffix?: s
   return (
     <motion.span ref={ref} className={className}>
       {text}
-    </motion.span>
-  );
-}
-
-/**
- * Word-by-word blur-in for headings. Plain text is split into words; inline
- * elements (a highlighted <span>, a <br/>) animate as single units.
- */
-export function BlurText({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
-  const units: ReactNode[] = [];
-  Children.toArray(children).forEach((c) => {
-    if (typeof c === "string" || typeof c === "number") {
-      String(c)
-        .split(/(\s+)/)
-        .forEach((w) => units.push(w));
-    } else units.push(c);
-  });
-
-  return (
-    <motion.span
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "-80px" }}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: delay } } }}
-    >
-      {units.map((u, k) => {
-        if (typeof u === "string" && /^\s+$/.test(u)) return u;
-        if (isValidElement(u) && u.type === "br") return <br key={k} />;
-        return (
-          <motion.span
-            key={k}
-            className="inline-block"
-            variants={{
-              hidden: { opacity: 0, y: "0.35em", filter: "blur(10px)" },
-              show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease } },
-            }}
-          >
-            {u}
-          </motion.span>
-        );
-      })}
     </motion.span>
   );
 }

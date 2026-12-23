@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { VisualizerSkeleton } from "@/components/visualizer/room-loader";
 import { Visualizer } from "@/components/visualizer/visualizer";
 
 export const metadata: Metadata = {
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function VisualizerPage() {
   return (
-    <div className="px-3 pb-3 pt-1 md:px-4 lg:box-border lg:h-[calc(100dvh-73px)] lg:overflow-hidden">
-      <Suspense fallback={<div className="h-[70vh] animate-pulse rounded-[28px] bg-surface-2" />}>
+    <div className="px-3 pb-3 pt-2 md:px-4 lg:box-border lg:h-[calc(100dvh-73px)] lg:overflow-hidden">
+      <Suspense fallback={<VisualizerSkeleton />}>
         <Visualizer />
       </Suspense>
     </div>

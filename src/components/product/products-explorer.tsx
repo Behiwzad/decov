@@ -2,10 +2,12 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
-import { ProductCard } from "./product-card";
+import { useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { useScrollLock } from "@/lib/scroll-lock";
+import { MotionProductCard } from "./motion-product-card";
 import { categories, products, stores, type CategorySlug, type Surface } from "@/lib/data";
-import { cn, fa, faCompact } from "@/lib/utils";
+import { cn, fa, faCompact, normalizeFa } from "@/lib/utils";
 import { Icon, Search01Icon, FilterHorizontalIcon, Cancel01Icon, AiMagicIcon, Tick02Icon } from "@/components/ui/icon";
 import { PlanBadge, StoreAvatar } from "@/components/ui/bits";
 import { Select } from "@/components/ui/select";
@@ -13,7 +15,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { textureStyle } from "@/lib/texture";
 import { Button } from "@/components/ui/button";
 
-type Sort = "popular" | "cheap" | "expensive" | "new";
+const SORTS = ["popular", "cheap", "expensive", "new"] as const;
+type Sort = (typeof SORTS)[number];
 
 const STEP = 50_000;
 const PMIN = Math.floor(Math.min(...products.map((p) => p.price)) / STEP) * STEP;
@@ -28,27 +31,78 @@ export function ProductsExplorer() {
   const params = useSearchParams();
   const cat = params.get("category");
   const valid = categories.some((c) => c.slug === cat) ? (cat as CategorySlug) : null;
-  return <Explorer key={valid ?? "all"} initialCat={valid} />;
+  const sort = params.get("sort");
+  return (
+    <Explorer
+      key={params.toString()}
+      initialCat={valid}
+      initialQuery={params.get("q") ?? ""}
+      initialOffers={params.get("offers") === "1"}
+      initialSort={SORTS.includes(sort as Sort) ? (sort as Sort) : "popular"}
+    />
+  );
 }
 
-function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
-  const [q, setQ] = useState("");
+function Explorer({ initialCat, initialQuery, initialOffers, initialSort }: { initialCat: CategorySlug | null; initialQuery: string; initialOffers: boolean; initialSort: Sort }) {
+  const [q, setQ] = useState(initialQuery);
+  const [offers, setOffers] = useState(initialOffers);
   const [cats, setCats] = useState<CategorySlug[]>(initialCat ? [initialCat] : []);
   const [surface, setSurface] = useState<Surface | "all">("all");
   const [storeSel, setStoreSel] = useState<string[]>([]);
   const [aiOnly, setAiOnly] = useState(false);
   const [range, setRange] = useState<[number, number]>([PMIN, PMAX]);
   const priced = range[0] > PMIN || range[1] < PMAX;
-  const [sort, setSort] = useState<Sort>("popular");
+  const [sort, setSort] = useState<Sort>(initialSort);
   const [panel, setPanel] = useState(false);
+  useScrollLock(panel);
   const [open, setOpen] = useState(true);
+  const results = useRef<HTMLDivElement>(null);
+
+  const panelBox = useRef<HTMLElement>(null);
+
+  /**
+   * The columns change once, then everything on screen glides from where it was to where it is now.
+   * Only transforms and opacity are animated, so the grid is not laid out again on every frame.
+   */
+  const togglePanel = (next: boolean) => {
+    const root = results.current;
+    const side = panelBox.current;
+    if (!root || !side || matchMedia("(prefers-reduced-motion: reduce)").matches) return setOpen(next);
+
+    const items = [...root.querySelectorAll<HTMLElement>("article, [data-glide]")];
+    const onScreen = (r: DOMRect) => r.bottom > 0 && r.top < innerHeight;
+    const before = items.map((el) => el.getBoundingClientRect());
+    const sideBefore = side.getBoundingClientRect();
+    flushSync(() => setOpen(next));
+
+    const timing = { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" };
+    const after = items.map((el) => el.getBoundingClientRect());
+    items.forEach((el, i) => {
+      const a = before[i];
+      const b = after[i];
+      if (!b.width || (!onScreen(a) && !onScreen(b))) return;
+      const from = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+      el.animate([{ transformOrigin: "0 0", transform: from }, { transformOrigin: "0 0", transform: "none" }], timing);
+    });
+
+    const shown = { opacity: 1, visibility: "visible" };
+    const away = { opacity: 0, visibility: "visible" };
+    const y = next ? 0 : sideBefore.top - side.getBoundingClientRect().top; // stay level with the screen while leaving
+    side.animate(
+      next
+        ? [{ ...away, transform: "translateX(60%)" }, { ...shown, transform: "none" }]
+        : [{ ...shown, transform: `translateY(${y}px)` }, { ...away, transform: `translate(60%, ${y}px)` }],
+      timing,
+    );
+  };
 
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
   const list = useMemo(() => {
     let l = products.filter((p) => {
       const st = stores.find((s) => s.slug === p.store)!;
-      if (q && !(p.name + st.name).includes(q.trim())) return false;
+      if (q && !normalizeFa(`${p.name} ${st.name}`).includes(normalizeFa(q))) return false;
+      if (offers && !p.oldPrice) return false;
       if (cats.length && !cats.includes(p.category)) return false;
       if (surface !== "all" && !p.surface.includes(surface)) return false;
       if (storeSel.length && !storeSel.includes(p.store)) return false;
@@ -60,14 +114,15 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
       sort === "cheap" ? a.price - b.price : sort === "expensive" ? b.price - a.price : sort === "new" ? Number(!!b.isNew) - Number(!!a.isNew) : b.reviews - a.reviews,
     );
     return l;
-  }, [q, cats, surface, storeSel, aiOnly, range, sort]);
+  }, [q, offers, cats, surface, storeSel, aiOnly, range, sort]);
 
-  const activeCount = cats.length + storeSel.length + (surface !== "all" ? 1 : 0) + (aiOnly ? 1 : 0) + (priced ? 1 : 0);
+  const activeCount = cats.length + storeSel.length + (surface !== "all" ? 1 : 0) + (aiOnly ? 1 : 0) + (offers ? 1 : 0) + (priced ? 1 : 0);
   const reset = () => {
     setCats([]);
     setStoreSel([]);
     setSurface("all");
     setAiOnly(false);
+    setOffers(false);
     setRange([PMIN, PMAX]);
     setQ("");
   };
@@ -91,7 +146,7 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
               key={s}
               type="button"
               onClick={() => setSurface(s)}
-              className={cn("relative flex h-10 items-center justify-center gap-1.5 rounded-lg text-[13px] transition-colors", surface === s ? "font-semibold text-fg" : "text-muted hover:text-fg")}
+              className={cn("relative flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm transition-colors", surface === s ? "font-semibold text-fg" : "text-muted hover:text-fg")}
             >
               {surface === s && <motion.span layoutId="surf" className="absolute inset-0 rounded-lg bg-surface ring-1 ring-line" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
               {s !== "all" && <span className={cn("relative size-2 rounded-full", s === "wall" ? "bg-primary" : "bg-accent")} />}
@@ -113,11 +168,11 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
                 type="button"
                 onClick={() => setCats(toggle(cats, c.slug))}
                 className={cn(
-                  "group flex min-w-0 items-center gap-3 rounded-xl p-1.5 pe-2.5 text-start text-[13px] transition-colors",
+                  "group flex min-w-0 items-center gap-3 rounded-xl p-1.5 pe-2.5 text-start text-sm transition-colors",
                   on ? "bg-primary-soft font-semibold text-fg" : "text-muted hover:bg-surface-2 hover:text-fg",
                 )}
               >
-                <span className="relative size-8 shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-black/10">
+                <span className="relative size-8 shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-line">
                   <span className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-125" style={textureStyle(sample.texture, 28)} />
                   <motion.span initial={false} animate={{ opacity: on ? 1 : 0 }} className="absolute inset-0 grid place-items-center bg-primary/75 text-white">
                     <Icon icon={Tick02Icon} size={14} strokeWidth={3} />
@@ -126,7 +181,7 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
                 <span className="min-w-0 flex-1 truncate" title={c.name}>
                   {c.name}
                 </span>
-                <span className={cn("shrink-0 rounded-md px-1.5 py-0.5 text-[11px]", on ? "bg-primary text-white" : "bg-surface-2 text-subtle")}>{fa(n)}</span>
+                <span className={cn("shrink-0 rounded-md px-1.5 py-0.5 text-xs", on ? "bg-primary-solid text-white" : "bg-surface-2 text-subtle")}>{fa(n)}</span>
               </button>
             );
           })}
@@ -134,7 +189,7 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
       </FilterGroup>
 
       <FilterGroup title="قیمت" summary={priced ? `${fa(inRange)} محصول` : undefined}>
-        <p className="-mt-1 text-[11px] text-subtle">هر ستون = تعداد محصول در آن بازه قیمت</p>
+        <p className="-mt-1 text-xs text-subtle">هر ستون = تعداد محصول در آن بازه قیمت</p>
         <div className="px-2.5">
           <div className="flex h-14 items-end gap-[2px]" dir="ltr">
             {bins.map((b, i) => {
@@ -156,9 +211,9 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
         <div className="grid grid-cols-2 gap-2">
           {(["از", "تا"] as const).map((l, i) => (
             <span key={l} className="flex flex-col rounded-xl border border-line px-3 py-2">
-              <span className="text-[10px] text-subtle">{l}</span>
-              <span className="text-[13px] font-bold">
-                {faCompact(range[i])} <span className="text-[10px] font-normal text-muted">تومان</span>
+              <span className="text-2xs text-subtle">{l}</span>
+              <span className="text-sm font-bold">
+                {faCompact(range[i])} <span className="text-2xs font-normal text-muted">تومان</span>
               </span>
             </span>
           ))}
@@ -186,14 +241,14 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
       </FilterGroup>
 
       <div className="pt-5">
-        <label className="relative flex cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-2xl bg-primary-deep p-4 text-white">
+        <label className="relative flex cursor-pointer items-center justify-between gap-1.5 overflow-hidden rounded-2xl bg-primary-deep px-2.5 py-3 text-white">
           <span aria-hidden className="absolute -end-6 -top-6 size-20 rounded-full bg-primary/50 blur-2xl" />
-          <span className="relative flex flex-col gap-0.5">
-            <span className="flex items-center gap-1.5 text-[13px] font-semibold">
-              <Icon icon={AiMagicIcon} size={17} />
+          <span className="relative flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
+            <span className="flex items-center gap-1 text-sm font-semibold">
+              <Icon icon={AiMagicIcon} size={16} />
               فقط قابل امتحان در اتاق
             </span>
-            <span className="text-[11px] text-white/65">محصولات فروشگاه‌های پرو و ویژه</span>
+            <span className="text-xs text-white/75">محصولات فروشگاه‌های پرو و ویژه</span>
           </span>
           <Switch on={aiOnly} onChange={setAiOnly} />
         </label>
@@ -202,14 +257,14 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
   );
 
   return (
-    <div className={cn("grid gap-8 transition-[grid-template-columns] duration-500", open ? "lg:grid-cols-[292px_1fr]" : "lg:grid-cols-[0px_1fr] lg:gap-0")}>
-      <aside className={cn("sticky top-24 hidden h-fit transition-opacity duration-300 lg:block", !open && "pointer-events-none opacity-0")}>
-        <div className="flex max-h-[calc(100dvh-7rem)] w-[292px] flex-col overflow-hidden rounded-[24px] border border-line bg-surface">
+    <div className={cn("relative grid gap-8", open && "lg:grid-cols-[292px_1fr]")}>
+      <aside ref={panelBox} className={cn("hidden h-fit lg:block", open ? "sticky top-24" : "invisible absolute start-0 top-0")}>
+        <div className="flex max-h-[calc(100dvh-7rem)] w-[292px] flex-col overflow-hidden rounded-3xl panel">
           <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-4">
             <span className="flex items-center gap-2 text-sm font-bold">
               <Icon icon={FilterHorizontalIcon} size={18} />
               فیلترها
-              {activeCount > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[10px] text-white">{fa(activeCount)}</span>}
+              {activeCount > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-lg bg-primary-solid px-1.5 text-2xs text-white">{fa(activeCount)}</span>}
             </span>
             <span className="flex items-center gap-1">
               {activeCount > 0 && (
@@ -217,10 +272,10 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
                   پاک کردن
                 </button>
               )}
-              <button type="button" onClick={() => setOpen(false)} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg" aria-label="بستن پنل فیلتر" title="بستن پنل">
+              <button type="button" onClick={() => togglePanel(false)} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg" aria-label="بستن پنل فیلتر" title="بستن پنل">
                 <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
                   <rect x="2.5" y="3.5" width="15" height="13" rx="3" />
-                  <path d="M12.5 3.5v13M8 8l-2 2 2 2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M12.5 3.5v13M8 8l-2 2 2 2" strokeLinecap="square" strokeLinejoin="miter" />
                 </svg>
               </button>
             </span>
@@ -229,24 +284,24 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
         </div>
       </aside>
 
-      <div className="flex flex-col gap-6">
+      <div ref={results} className="flex min-w-0 flex-col gap-6">
         {/* toolbar */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div data-glide className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Icon icon={Search01Icon} size={18} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-subtle" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="جستجوی محصول یا فروشگاه…"
-              className="h-12 w-full rounded-2xl border border-line bg-surface ps-11 pe-4 text-sm outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-primary focus:ring-4 focus:ring-primary/10"
+              className="h-12 w-full rounded-2xl panel ps-11 pe-4 text-sm transition-[border-color,box-shadow] placeholder:text-subtle focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
           </div>
           <div className="flex gap-2">
             {!open && (
-              <Button variant="outline" className="hidden h-12 rounded-2xl lg:inline-flex" onClick={() => setOpen(true)}>
+              <Button variant="outline" className="hidden h-12 rounded-2xl lg:inline-flex" onClick={() => togglePanel(true)}>
                 <Icon icon={FilterHorizontalIcon} size={18} />
                 فیلترها
-                {activeCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-[10px] text-white">{fa(activeCount)}</span>}
+                {activeCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary-solid text-2xs text-white">{fa(activeCount)}</span>}
               </Button>
             )}
             <Select
@@ -270,7 +325,7 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
             <Button variant="outline" className="h-12 rounded-2xl lg:hidden" onClick={() => setPanel(true)}>
               <Icon icon={FilterHorizontalIcon} size={18} />
               فیلترها
-              {activeCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-[10px] text-white">{fa(activeCount)}</span>}
+              {activeCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary-solid text-2xs text-white">{fa(activeCount)}</span>}
             </Button>
           </div>
         </div>
@@ -280,6 +335,11 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
             <span className="font-bold text-fg">{fa(list.length)}</span> محصول
           </span>
           <AnimatePresence>
+            {offers && (
+              <Chip key="offers" onRemove={() => setOffers(false)}>
+                تخفیف‌دار
+              </Chip>
+            )}
             {cats.map((c) => (
               <Chip key={c} onRemove={() => setCats(cats.filter((x) => x !== c))}>
                 {categories.find((x) => x.slug === c)!.name}
@@ -299,15 +359,15 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
         </div>
 
         {list.length ? (
-          <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {list.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <MotionProductCard key={p.id} product={p} layoutDependency={list} />
               ))}
             </AnimatePresence>
-          </motion.div>
+          </div>
         ) : (
-          <EmptyState kind="search" title="محصولی پیدا نشد" desc="هیچ محصولی با این فیلترها جور نشد. فیلترها را کمتر کن یا عبارت دیگری جستجو کن." className="rounded-[28px] border border-dashed border-line-strong">
+          <EmptyState kind="search" title="محصولی پیدا نشد" desc="هیچ محصولی با این فیلترها جور نشد. فیلترها را کمتر کن یا عبارت دیگری جستجو کن." className="rounded-3xl border border-dashed border-line-strong">
             <Button variant="outline" onClick={reset}>
               پاک کردن فیلترها
             </Button>
@@ -319,9 +379,9 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
       <AnimatePresence>
         {panel && (
           <>
-            <motion.div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPanel(false)} />
+            <motion.div className="fixed inset-0 z-(--z-overlay) bg-black/40 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPanel(false)} />
             <motion.div
-              className="fixed inset-x-0 bottom-0 z-[61] flex max-h-[85dvh] flex-col rounded-t-[28px] bg-surface lg:hidden"
+              className="fixed inset-x-0 bottom-0 z-(--z-modal) flex max-h-[85dvh] flex-col rounded-t-3xl bg-surface lg:hidden"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
@@ -334,7 +394,7 @@ function Explorer({ initialCat }: { initialCat: CategorySlug | null }) {
                   <Icon icon={Cancel01Icon} size={18} />
                 </button>
               </div>
-              <div className="overflow-y-auto px-5 pb-4">{filters}</div>
+              <div className="scroll-thin overflow-y-auto px-5 pb-4">{filters}</div>
               <div className="flex gap-2 border-t border-line p-4">
                 <Button variant="outline" className="flex-1" onClick={reset}>
                   پاک کردن
@@ -356,10 +416,10 @@ function FilterGroup({ title, summary, defaultOpen = true, children }: { title: 
   return (
     <div className="py-5 first:pt-4">
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 text-start" aria-expanded={open}>
-        <h4 className="flex-1 text-[13px] font-bold text-fg">{title}</h4>
-        {summary && <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary">{summary}</span>}
+        <h4 className="flex-1 text-sm font-bold text-fg">{title}</h4>
+        {summary && <span className="rounded-lg bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">{summary}</span>}
         <span className={cn("grid size-6 place-items-center rounded-lg text-muted transition-transform duration-300", !open && "rotate-90")}>
-          <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" strokeLinejoin="miter" aria-hidden>
             <path d="m4 6 4 4 4-4" />
           </svg>
         </span>
@@ -377,14 +437,14 @@ function FilterGroup({ title, summary, defaultOpen = true, children }: { title: 
 
 function Check({ checked, onChange, label, count }: { checked: boolean; onChange: () => void; label: React.ReactNode; count?: number }) {
   return (
-    <button type="button" onClick={onChange} className="flex items-center gap-3 rounded-lg px-1.5 py-2 text-start text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-fg">
-      <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-[6px] border transition-all", checked ? "border-primary bg-primary text-white" : "border-line-strong bg-surface")}>
+    <button type="button" onClick={onChange} className="flex items-center gap-3 rounded-lg px-1.5 py-2 text-start text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg">
+      <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-[6px] border transition", checked ? "border-primary bg-primary-solid text-white" : "border-line-strong bg-surface")}>
         <motion.span initial={false} animate={{ scale: checked ? 1 : 0 }} transition={{ type: "spring", stiffness: 500, damping: 30 }}>
           <Icon icon={Tick02Icon} size={12} strokeWidth={3} />
         </motion.span>
       </span>
       <span className={cn("flex-1", checked && "font-medium text-fg")}>{label}</span>
-      {count !== undefined && <span className="text-[11px] text-subtle">{fa(count)}</span>}
+      {count !== undefined && <span className="text-xs text-subtle">{fa(count)}</span>}
     </button>
   );
 }
@@ -396,7 +456,7 @@ function Chip({ children, onRemove }: { children: React.ReactNode; onRemove: () 
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
-      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface pe-1.5 ps-3 text-xs"
+      className="inline-flex h-8 items-center gap-1.5 rounded-full panel pe-1.5 ps-3 text-xs"
     >
       {children}
       <button type="button" onClick={onRemove} className="grid size-5 place-items-center rounded-full text-subtle hover:bg-surface-2 hover:text-fg" aria-label="حذف فیلتر">

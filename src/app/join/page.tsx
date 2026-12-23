@@ -14,7 +14,7 @@ export default function JoinPage() {
         desc="چند مشخصه ساده وارد کن؛ تیم دکووی ظرف ۲۴ ساعت برای فعال‌سازی پنل فروشگاه با تو تماس می‌گیرد."
       />
       <div className="container-x pb-20">
-        <Suspense fallback={<div className="h-[640px] animate-pulse rounded-[24px] bg-surface" />}>
+        <Suspense fallback={<div className="h-[640px] animate-pulse rounded-3xl bg-surface" />}>
           <JoinForm />
         </Suspense>
       </div>

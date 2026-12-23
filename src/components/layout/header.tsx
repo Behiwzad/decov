@@ -2,139 +2,161 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
 import { Logo } from "./logo";
-import { ThemeToggle } from "./theme-toggle";
+import { SearchBox } from "./search-box";
 import { ButtonLink } from "@/components/ui/button";
-import { Icon, Menu01Icon, Cancel01Icon, ShoppingBag01Icon, Search01Icon, AiMagicIcon, FavouriteIcon } from "@/components/ui/icon";
+import { ImageSlot } from "@/components/ui/image-slot";
+import { Icon, Menu01Icon, Cancel01Icon, ShoppingBag01Icon, AiMagicIcon, FavouriteIcon, ArrowDown01Icon, Search01Icon } from "@/components/ui/icon";
 import { useCartCount } from "@/lib/cart";
+import { categories } from "@/lib/data";
 import { useFavorites } from "@/lib/favorites";
-import { cn } from "@/lib/utils";
+import { useScrollLock } from "@/lib/scroll-lock";
+import { cx } from "@/lib/cx";
+import { fa } from "@/lib/utils";
 
 const nav = [
   { href: "/", label: "خانه" },
   { href: "/products", label: "محصولات" },
   { href: "/stores", label: "فروشگاه‌ها" },
+  { href: "/products?offers=1", label: "تخفیف‌دارها", wide: true },
   { href: "/visualizer", label: "اتاق هوشمند", badge: true },
-  { href: "/pricing", label: "ویژه فروشگاه‌ها" },
+  { href: "/pricing", label: "همکاری با ما", wide: true },
 ];
+
+const iconButton = "relative grid size-11 place-items-center rounded-xl transition-colors hover:bg-surface-2";
 
 export function Header() {
   const pathname = usePathname();
-  const { scrollY } = useScroll();
-  const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState<string | null>(null);
+  const [menu, setMenu] = useState<"none" | "mobile" | "categories" | "search">("none");
+  useScrollLock(menu !== "none");
   const count = useCartCount();
   const favs = useFavorites().length;
 
-  useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 8));
-  useEffect(() => setOpen(false), [pathname]);
+  // links close the menus themselves; this covers Esc and clicks elsewhere
+  useEffect(() => {
+    if (menu === "none") return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenu("none");
+    const down = (e: PointerEvent) => !(e.target as Element).closest("[data-menu]") && setMenu("none");
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", down);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerdown", down);
+    };
+  }, [menu]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const current = nav.find((n) => isActive(n.href))?.href;
+  const close = () => setMenu("none");
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : !href.includes("?") && pathname.startsWith(href));
+  const toggle = (m: typeof menu) => setMenu(menu === m ? "none" : m);
+  const item = "flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm transition-colors xl:px-3";
 
   return (
-    <header className={cn("sticky top-0 z-50 transition-[background,border-color,box-shadow] duration-300", scrolled ? "header-glass border-b border-line/70" : "border-b border-transparent")}>
-      {/* 3 columns with equal sides, so the nav sits at the true centre of the page */}
-      <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 md:h-[72px] lg:grid-cols-[1fr_auto_1fr]">
-        <Logo className="justify-self-start" />
-
-        <nav className="hidden items-center justify-center lg:flex" onPointerLeave={() => setHovered(null)}>
-          <ul className="flex items-center gap-0.5 rounded-full bg-fg/[0.045] p-1 ring-1 ring-inset ring-fg/[0.07]">
-            {nav.map((n) => {
-              const pill = (hovered ?? current) === n.href;
-              return (
-                <li key={n.href}>
-                  <Link
-                    href={n.href}
-                    onPointerEnter={() => setHovered(n.href)}
-                    className={cn("relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium transition-colors duration-200", isActive(n.href) ? "font-semibold text-fg" : "text-fg/75 hover:text-fg")}
-                  >
-                    {pill && (
-                      <motion.span
-                        layoutId="nav-pill"
-                        className={cn("absolute inset-0 -z-10 rounded-full", isActive(n.href) || !hovered ? "bg-surface shadow-[0_1px_2px_rgb(15_23_42/0.08),0_0_0_1px_rgb(15_23_42/0.05)] dark:bg-white/10 dark:shadow-none" : "bg-fg/[0.05]")}
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      />
-                    )}
-                    {n.label}
-                    {n.badge && <Icon icon={AiMagicIcon} size={15} className="text-primary" />}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+    <header className="container-x sticky top-0 z-(--z-sticky) pt-2 md:pt-3">
+      {/* the page steps back while a menu is open; a press on it closes the menu */}
+      {menu !== "none" && <div aria-hidden className="fixed inset-0 -z-10 animate-veil bg-bg/55 backdrop-blur-md" />}
+      <div className="glass flex h-14 items-center justify-between gap-2 rounded-2xl pe-1.5 ps-3 md:h-15 md:ps-4">
+        <Logo />
+        <nav aria-label="منوی اصلی" className="hidden items-center gap-1 lg:flex xl:gap-3">
+          <button
+            data-menu
+            type="button"
+            onClick={() => toggle("categories")}
+            aria-expanded={menu === "categories"}
+            aria-controls="category-menu"
+            className={cx(item, "text-fg hover:bg-primary-soft", menu === "categories" && "bg-primary-soft")}
+          >
+            دسته‌بندی‌ها
+            <Icon icon={ArrowDown01Icon} size={16} className={cx("transition-transform duration-200", menu === "categories" && "rotate-180")} />
+          </button>
+          {nav.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              onClick={close}
+              aria-current={isActive(n.href) ? "page" : undefined}
+              className={cx(item, "hover:bg-primary-soft", isActive(n.href) ? "bg-primary-soft font-semibold text-primary" : "text-fg", n.wide && "hidden xl:flex")}
+            >
+              {n.badge && <Icon icon={AiMagicIcon} size={16} className="text-primary" />}
+              {n.label}
+            </Link>
+          ))}
         </nav>
-
-        <div className="flex items-center gap-1 justify-self-end">
-          <Link href="/products" aria-label="جستجو" className="hidden size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:grid">
+        <div className="flex items-center">
+          <button
+            data-menu
+            type="button"
+            onClick={() => toggle("search")}
+            aria-label="جستجو"
+            aria-expanded={menu === "search"}
+            aria-controls="search-panel"
+            className={cx(iconButton, menu === "search" ? "bg-primary-soft text-primary" : "text-muted hover:text-fg")}
+          >
             <Icon icon={Search01Icon} />
-          </Link>
-          <ThemeToggle />
-          <Link href="/favorites" aria-label="علاقه‌مندی‌ها" className="relative hidden size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:grid">
+          </button>
+          <Link href="/favorites" aria-label="علاقه‌مندی‌ها" className={cx(iconButton, "text-muted hover:text-fg max-sm:hidden")}>
             <Icon icon={FavouriteIcon} />
-            {favs > 0 && <span className="absolute end-2 top-2 size-2 rounded-full bg-danger ring-2 ring-surface" />}
+            {favs > 0 && <span className="absolute end-2.5 top-2.5 size-2 rounded-full bg-primary" />}
           </Link>
-          <Link href="/cart" aria-label="سبد خرید" className="relative grid size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-surface-2 hover:text-fg">
+          <Link href="/cart" aria-label={count ? `سبد خرید، ${fa(count)} کالا` : "سبد خرید"} className={cx(iconButton, "text-muted hover:text-fg")}>
             <Icon icon={ShoppingBag01Icon} />
-            <AnimatePresence>
-              {count > 0 && (
-                <motion.span
-                  key={count}
-                  initial={{ scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.4, opacity: 0 }}
-                  className="absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-4 text-white"
-                >
-                  {new Intl.NumberFormat("fa-IR").format(count)}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {count > 0 && <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary-solid px-1 text-2xs font-bold text-white">{fa(count)}</span>}
           </Link>
-          <ButtonLink href="/join" size="sm" variant="inverse" className="ms-2 hidden md:inline-flex">
+          <ButtonLink href="/join" size="lg" className="ms-2 me-1 hidden lg:inline-flex">
             ثبت فروشگاه
           </ButtonLink>
-          <button type="button" onClick={() => setOpen((o) => !o)} aria-label="منو" aria-expanded={open} className="grid size-10 place-items-center rounded-xl text-fg hover:bg-surface-2 lg:hidden">
-            <Icon icon={open ? Cancel01Icon : Menu01Icon} />
+          <button data-menu type="button" onClick={() => toggle("mobile")} aria-label="منو" aria-expanded={menu === "mobile"} className={cx(iconButton, "text-fg lg:hidden")}>
+            <Icon icon={menu === "mobile" ? Cancel01Icon : Menu01Icon} />
           </button>
         </div>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="glass overflow-hidden border-t border-line lg:hidden"
-          >
-            <ul className="container-x flex flex-col gap-1 py-4">
-              {nav.map((n, i) => (
-                <motion.li key={n.href} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}>
-                  <Link href={n.href} className={cn("flex items-center gap-2 rounded-xl px-4 py-3 text-[15px]", isActive(n.href) ? "bg-surface-2 font-semibold" : "text-muted")}>
-                    {n.badge && <Icon icon={AiMagicIcon} size={18} className="text-primary" />}
-                    {n.label}
-                  </Link>
-                </motion.li>
-              ))}
-              <li>
-                <Link href="/favorites" className={cn("flex items-center gap-2 rounded-xl px-4 py-3 text-[15px]", isActive("/favorites") ? "bg-surface-2 font-semibold" : "text-muted")}>
-                  <Icon icon={FavouriteIcon} size={18} />
-                  علاقه‌مندی‌ها{favs > 0 && <span className="ms-auto text-xs text-subtle">{new Intl.NumberFormat("fa-IR").format(favs)}</span>}
+      {menu === "mobile" && (
+        <nav data-menu aria-label="منوی موبایل" className="scroll-thin popover absolute inset-x-5 top-full mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl md:inset-x-8 lg:hidden">
+          <ul className="flex flex-col gap-1 p-2">
+            {nav.map((n) => (
+              <li key={n.href}>
+                <Link href={n.href} onClick={close} className={cx("flex h-12 items-center gap-2 rounded-lg px-4 text-base", isActive(n.href) ? "bg-primary-soft font-semibold text-primary" : "text-fg")}>
+                  {n.badge && <Icon icon={AiMagicIcon} size={18} className="text-primary" />}
+                  {n.label}
                 </Link>
               </li>
-              <li className="mt-2">
-                <ButtonLink href="/join" variant="inverse" className="w-full">
-                  ثبت فروشگاه
-                </ButtonLink>
+            ))}
+            <li className="sm:hidden">
+              <Link href="/favorites" onClick={close} className="flex h-12 items-center gap-2 rounded-lg px-4 text-base text-fg">
+                علاقه‌مندی‌ها
+              </Link>
+            </li>
+            <li className="mt-2">
+              <ButtonLink href="/join" onClick={close} size="xl" className="w-full">
+                ثبت فروشگاه
+              </ButtonLink>
+            </li>
+          </ul>
+        </nav>
+      )}
+      {menu === "categories" && (
+        <div data-menu id="category-menu" className="popover bg-surface/70! backdrop-blur-2xl absolute inset-x-8 top-full mt-2 hidden rounded-2xl p-2 lg:block">
+          <ul className="grid grid-cols-4 gap-1">
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/products?category=${c.slug}`} onClick={close} className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2">
+                  <ImageSlot id={c.image} alt="" label={false} sizes="56px" className="size-14 shrink-0 rounded-lg" />
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm font-semibold">{c.name}</span>
+                    <span className="truncate text-xs text-muted">{c.blurb}</span>
+                  </span>
+                </Link>
               </li>
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            ))}
+          </ul>
+        </div>
+      )}
+      {menu === "search" && (
+        <div data-menu id="search-panel" className="popover bg-surface/80! backdrop-blur-2xl absolute inset-x-5 top-full mt-2 rounded-2xl p-2 md:inset-x-8 lg:start-auto lg:w-xl">
+          <SearchBox id="search" autoFocus onDone={close} />
+        </div>
+      )}
     </header>
   );
 }

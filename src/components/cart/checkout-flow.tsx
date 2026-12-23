@@ -39,11 +39,11 @@ export function CheckoutFlow() {
   const [order, setOrder] = useState<{ id: string; total: number; parcels: number } | null>(null);
   const [tried, setTried] = useState(false);
 
-  if (!mounted) return <div className="h-96 animate-pulse rounded-[28px] bg-surface" />;
+  if (!mounted) return <div className="h-96 animate-pulse rounded-3xl bg-surface" />;
   if (order) return <Done order={order} />;
   if (!c.groups.length)
     return (
-      <EmptyState kind="cart" title="سبد خریدت خالی است" desc="برای ادامه خرید، اول محصولی به سبد اضافه کن." className="rounded-[28px] border border-dashed border-line-strong">
+      <EmptyState kind="cart" title="سبد خریدت خالی است" desc="برای ادامه خرید، اول محصولی به سبد اضافه کن." className="rounded-3xl border border-dashed border-line-strong">
         <ButtonLink href="/products">مشاهده محصولات</ButtonLink>
       </EmptyState>
     );
@@ -64,17 +64,17 @@ export function CheckoutFlow() {
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
       <div className="flex flex-col gap-4">
         {/* stepper */}
-        <ol className="grid grid-cols-3 gap-2 rounded-[20px] border border-line bg-surface p-2">
+        <ol className="grid grid-cols-3 gap-2 rounded-3xl panel p-2">
           {steps.map((s, i) => (
             <li key={s}>
               <button
                 type="button"
                 disabled={i > step}
                 onClick={() => setStep(i)}
-                className={cn("relative flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[13px] font-medium transition-colors", i === step ? "text-white" : i < step ? "text-fg hover:bg-surface-2" : "text-subtle")}
+                className={cn("relative flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-medium transition-colors", i === step ? "text-white" : i < step ? "text-fg hover:bg-surface-2" : "text-subtle")}
               >
                 {i === step && <motion.span layoutId="co-step" className="absolute inset-0 rounded-xl bg-primary" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-                <span className={cn("relative grid size-6 place-items-center rounded-full text-[11px] font-bold", i === step ? "bg-white/20" : i < step ? "bg-success text-white" : "bg-surface-2")}>
+                <span className={cn("relative grid size-6 place-items-center rounded-full text-xs font-bold", i === step ? "bg-white/20" : i < step ? "bg-success text-bg" : "bg-surface-2")}>
                   {i < step ? <Icon icon={CheckmarkCircle02Icon} size={14} /> : fa(i + 1)}
                 </span>
                 <span className="relative hidden sm:inline">{s}</span>
@@ -90,7 +90,7 @@ export function CheckoutFlow() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 16 }}
             transition={{ duration: 0.3 }}
-            className="flex flex-col gap-5 rounded-[24px] border border-line bg-surface p-5 md:p-6"
+            className="flex flex-col gap-5 rounded-3xl panel p-5 md:p-6"
           >
             {step === 0 && (
               <>
@@ -140,11 +140,11 @@ export function CheckoutFlow() {
                             onClick={() => setShip({ ...ship, [g.store.slug]: s.id })}
                             className={cn("flex flex-col gap-1 rounded-xl border p-3 text-start transition-colors", on ? "border-primary bg-primary-soft" : "border-line hover:border-line-strong")}
                           >
-                            <span className="flex items-center justify-between gap-2 text-[13px] font-semibold">
+                            <span className="flex items-center justify-between gap-2 text-sm font-semibold">
                               {s.name}
                               <span className={cn("size-4 shrink-0 rounded-full border-2", on ? "border-[5px] border-primary bg-white" : "border-line-strong")} />
                             </span>
-                            <span className="text-[11px] text-muted">{s.desc}</span>
+                            <span className="text-xs text-muted">{s.desc}</span>
                             <span className="text-xs font-bold">{fee ? toman(fee) : "رایگان"}</span>
                           </button>
                         );
@@ -171,7 +171,7 @@ export function CheckoutFlow() {
                     </button>
                   ))}
                 </div>
-                <div className="rounded-2xl bg-surface-2 p-4 text-[13px] leading-7 text-muted">
+                <div className="rounded-2xl bg-surface-2 p-4 text-sm leading-7 text-muted">
                   <b className="text-fg">ارسال به:</b> {addr.name} · {addr.city}، {addr.address}
                   <button type="button" onClick={() => setStep(0)} className="ms-2 text-primary hover:underline">
                     ویرایش
@@ -192,7 +192,7 @@ export function CheckoutFlow() {
                   بازگشت به سبد
                 </ButtonLink>
               )}
-              <Button size="lg" onClick={next}>
+              <Button size="xl" onClick={next}>
                 {step < 2 ? "ادامه" : `پرداخت ${toman(total)}`}
                 <Icon icon={ArrowLeft01Icon} size={18} />
               </Button>
@@ -204,8 +204,8 @@ export function CheckoutFlow() {
       <Summary c={{ ...c, shipping: c.shipping + extra - pickupSaved, total }}>
         <ul className="flex flex-col gap-2 border-b border-line pb-4">
           {c.groups.flatMap((g) => g.items).map((i) => (
-            <li key={i.product.id} className="flex items-center gap-3 text-[13px]">
-              <span className="size-9 shrink-0 rounded-lg ring-1 ring-inset ring-black/10" style={textureStyle(i.product.texture, 24)} />
+            <li key={i.product.id} className="flex items-center gap-3 text-sm">
+              <span className="size-9 shrink-0 rounded-lg ring-1 ring-inset ring-line" style={textureStyle(i.product.texture, 24)} />
               <span className="min-w-0 flex-1 truncate">{i.product.name}</span>
               <span className="shrink-0 text-xs text-muted">× {fa(i.qty)}</span>
             </li>
@@ -228,7 +228,7 @@ function Head({ title, desc }: { title: string; desc: string }) {
 function Field({ label, error, className, children }: { label: string; error?: string; className?: string; children: React.ReactNode }) {
   return (
     <label className={cn("flex flex-col gap-2", className)}>
-      <span className="text-[13px] font-medium">{label}</span>
+      <span className="text-sm font-medium">{label}</span>
       {children}
       <AnimatePresence>
         {error && (
@@ -243,8 +243,8 @@ function Field({ label, error, className, children }: { label: string; error?: s
 
 function Done({ order }: { order: { id: string; total: number; parcels: number } }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto flex max-w-lg flex-col items-center rounded-[28px] border border-line bg-surface px-6 py-12 text-center">
-      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.1 }} className="grid size-16 place-items-center rounded-full bg-success text-white">
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto flex max-w-lg flex-col items-center rounded-3xl panel px-6 py-12 text-center">
+      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.1 }} className="grid size-16 place-items-center rounded-full bg-success text-bg">
         <Icon icon={CheckmarkCircle02Icon} size={34} />
       </motion.span>
       <h2 className="mt-6 text-2xl font-extrabold">سفارشت ثبت شد!</h2>
@@ -253,13 +253,13 @@ function Done({ order }: { order: { id: string; total: number; parcels: number }
       </p>
       <dl className="mt-6 grid w-full grid-cols-2 gap-2 text-start">
         <div className="rounded-2xl bg-surface-2 p-4">
-          <dt className="text-[11px] text-muted">کد سفارش</dt>
+          <dt className="text-xs text-muted">کد سفارش</dt>
           <dd dir="ltr" className="text-end text-base font-bold">
             {order.id}
           </dd>
         </div>
         <div className="rounded-2xl bg-surface-2 p-4">
-          <dt className="text-[11px] text-muted">مبلغ پرداختی</dt>
+          <dt className="text-xs text-muted">مبلغ پرداختی</dt>
           <dd className="text-base font-bold">{toman(order.total)}</dd>
         </div>
       </dl>

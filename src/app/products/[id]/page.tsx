@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/ui/page-header";
 import { ProductGallery, PurchaseBox } from "@/components/product/product-detail";
 import { ProductCard } from "@/components/product/product-card";
 import { ProductAbout } from "@/components/product/product-about";
-import { SectionHeading } from "@/components/ui/bits";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/motion";
 
 // only the known ids exist (required by the static export)
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<div className="container-x pt-10"><div className="h-[60vh] animate-pulse rounded-[28px] bg-surface-2" /></div>}>
+    <Suspense fallback={<div className="container-x pt-10"><div className="h-[60vh] animate-pulse rounded-3xl bg-surface-2" /></div>}>
       <ProductContent params={params} />
     </Suspense>
   );

@@ -3,8 +3,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Surface, Texture } from "@/lib/data";
-import { composite, soften, textureTile, type Layer } from "@/lib/compose";
+import { MASK_RGB, composite, soften, textureTile, type Layer } from "@/lib/compose";
 import { cn } from "@/lib/utils";
+import { RoomLoader } from "@/components/visualizer/room-loader";
 import { SplitHandle, afterClip } from "@/components/visualizer/split-handle";
 import { asset } from "@/lib/asset";
 
@@ -105,7 +106,7 @@ function loadRoom(id: RoomId, maxSide: number) {
           H,
           hard,
           soft: { wall: soften(hard.wall, W, H, 1.2), floor: soften(hard.floor, W, H, 1.2) },
-          overlay: { wall: tint(hard.wall, [31, 94, 255]), floor: tint(hard.floor, [240, 90, 10]) },
+          overlay: { wall: tint(hard.wall, MASK_RGB.wall), floor: tint(hard.floor, MASK_RGB.floor) },
           center: { wall: c(sum.wall), floor: c(sum.floor) },
         };
       })(),
@@ -129,6 +130,7 @@ export function PhotoRoom({
   maxSide = 1100,
   split,
   onSplit,
+  onLoad,
   className,
 }: {
   room: RoomId;
@@ -143,9 +145,16 @@ export function PhotoRoom({
   /** before/after divider position (%), or null for the full result */
   split?: number | null;
   onSplit?: (v: number) => void;
+  /** the room has been painted for the first time (or could not be) */
+  onLoad?: (room: RoomId) => void;
   className?: string;
 }) {
   const [data, setData] = useState<Loaded | null>(null);
+  const [loaded, setLoaded] = useState<RoomId | null>(null);
+  const finishLoad = () => {
+    setLoaded(room);
+    onLoad?.(room);
+  };
   const [frames, setFrames] = useState<Frame[]>([]);
   const seq = useRef(0);
   const out = useRef<HTMLCanvasElement | null>(null);
@@ -154,10 +163,14 @@ export function PhotoRoom({
     let live = true;
     setData(null);
     setFrames([]);
-    loadRoom(room, maxSide).then((d) => live && setData(d));
+    loadRoom(room, maxSide).then(
+      (d) => live && setData(d),
+      () => live && finishLoad(), // keep the plain photo rather than an endless loader
+    );
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room, maxSide]);
 
   const wk = wall ? `${wall.key}:${wall.scale ?? 120}` : "";
@@ -180,6 +193,7 @@ export function PhotoRoom({
           if (!b || !live || id !== seq.current) return;
           const url = URL.createObjectURL(b);
           setFrames((f) => [...f.slice(-1), { id, url }]);
+          finishLoad();
         },
         "image/jpeg",
         0.9,
@@ -273,8 +287,8 @@ export function PhotoRoom({
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: selected === s ? 1.06 : 1 }}
               className={cn(
-                "pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white ring-2 ring-white/70",
-                s === "wall" ? "bg-primary" : "bg-accent",
+                "pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-white ring-2 ring-white/70",
+                s === "wall" ? "bg-primary-solid" : "bg-accent-solid",
               )}
               style={{ left: `${data.center[s][0] * 100}%`, top: `${Math.min(0.9, data.center[s][1]) * 100}%` }}
             >
@@ -283,6 +297,13 @@ export function PhotoRoom({
             </motion.span>
           ))}
       </div>
+      <AnimatePresence>
+        {loaded !== room && (
+          <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="absolute inset-0 grid place-items-center bg-bg/70 backdrop-blur-md">
+            <RoomLoader />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

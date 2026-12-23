@@ -1,12 +1,14 @@
 {
-  "name": "decov",
+  "name": "decov-v2",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/gen-textures.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "textures": "node scripts/gen-textures.mjs",
     "masks": "node scripts/gen-masks.mjs"
   },
   "dependencies": {

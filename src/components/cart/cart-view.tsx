@@ -22,11 +22,11 @@ export function CartView() {
   const mounted = useMounted();
   const c = groupCart(lines);
 
-  if (!mounted) return <div className="h-80 animate-pulse rounded-[28px] bg-surface" />;
+  if (!mounted) return <div className="h-80 animate-pulse rounded-3xl bg-surface" />;
 
   if (!c.groups.length)
     return (
-      <EmptyState kind="cart" title="سبد خریدت خالی است" desc="محصولی را در اتاق خودت امتحان کن و اگر پسندیدی به سبد اضافه کن." className="rounded-[28px] border border-dashed border-line-strong">
+      <EmptyState kind="cart" title="سبد خریدت خالی است" desc="محصولی را در اتاق خودت امتحان کن و اگر پسندیدی به سبد اضافه کن." className="rounded-3xl border border-dashed border-line-strong">
         <ButtonLink href="/visualizer">
           <Icon icon={AiMagicIcon} size={18} />
           امتحان در اتاق
@@ -46,7 +46,7 @@ export function CartView() {
           ))}
         </AnimatePresence>
       </div>
-      <Summary c={c} cta={<ButtonLink href="/checkout" size="lg" className="w-full">ادامه فرآیند خرید <Icon icon={ArrowLeft01Icon} size={18} /></ButtonLink>} />
+      <Summary c={c} cta={<ButtonLink href="/checkout" size="xl" className="w-full">ادامه فرآیند خرید <Icon icon={ArrowLeft01Icon} size={18} /></ButtonLink>} />
     </div>
   );
 }
@@ -54,7 +54,7 @@ export function CartView() {
 function StoreParcel({ g }: { g: StoreGroup }) {
   const left = FREE_SHIPPING - g.subtotal;
   return (
-    <motion.section layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden rounded-[24px] border border-line bg-surface">
+    <motion.section layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden rounded-3xl panel">
       <header className="flex items-center gap-3 border-b border-line px-5 py-4">
         <StoreAvatar store={g.store} size={36} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -64,7 +64,7 @@ function StoreParcel({ g }: { g: StoreGroup }) {
           </Link>
           <span className="text-xs text-muted">ارسال جداگانه از {g.store.city}</span>
         </div>
-        <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium", g.shipping ? "bg-surface-2 text-muted" : "bg-success-soft text-success")}>
+        <span className={cn("shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium", g.shipping ? "bg-surface-2 text-muted" : "bg-success-soft text-success")}>
           {g.shipping ? `ارسال ${toman(g.shipping)}` : "ارسال رایگان"}
         </span>
       </header>
@@ -82,11 +82,11 @@ function StoreParcel({ g }: { g: StoreGroup }) {
         <AnimatePresence initial={false}>
           {g.items.map(({ product: p, qty, total, saved }) => (
             <motion.li key={p.id} layout exit={{ opacity: 0, height: 0 }} className="flex gap-4 px-5 py-4">
-              <Link href={`/products/${p.id}`} className="size-20 shrink-0 overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10">
+              <Link href={`/products/${p.id}`} className="size-20 shrink-0 overflow-hidden rounded-2xl ring-1 ring-inset ring-line">
                 <span className="block h-full w-full" style={textureStyle(p.texture, 56)} />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <Link href={`/products/${p.id}`} className="truncate text-[15px] font-semibold hover:text-primary">
+                <Link href={`/products/${p.id}`} className="truncate text-base font-semibold hover:text-primary">
                   {p.name}
                 </Link>
                 <span className="text-xs text-muted">
@@ -98,8 +98,8 @@ function StoreParcel({ g }: { g: StoreGroup }) {
                 <div className="mt-auto flex items-center justify-between gap-3 pt-2">
                   <Stepper value={qty} unit={p.unit} onChange={(v) => setQty(p.id, v)} />
                   <div className="flex flex-col items-end">
-                    {saved > 0 && <span className="text-[11px] text-success">{toman(saved)} تخفیف</span>}
-                    <span className="text-[15px] font-extrabold">{toman(total)}</span>
+                    {saved > 0 && <span className="text-xs text-success">{toman(saved)} تخفیف</span>}
+                    <span className="text-base font-extrabold">{toman(total)}</span>
                   </div>
                 </div>
               </div>
@@ -121,7 +121,7 @@ export function Stepper({ value, unit, onChange }: { value: number; unit: string
         <Icon icon={PlusSignIcon} size={15} />
       </button>
       <motion.span key={value} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="min-w-14 text-center text-sm font-bold">
-        {fa(value)} <span className="text-[10px] font-normal text-muted">{unit}</span>
+        {fa(value)} <span className="text-2xs font-normal text-muted">{unit}</span>
       </motion.span>
       <button type="button" onClick={() => onChange(value - 1)} aria-label="کاهش" className="grid size-8 place-items-center rounded-lg text-fg hover:bg-surface-2">
         <Icon icon={value === 1 ? Delete02Icon : MinusSignIcon} size={15} className={value === 1 ? "text-danger" : ""} />
@@ -132,7 +132,7 @@ export function Stepper({ value, unit, onChange }: { value: number; unit: string
 
 export function Summary({ c, cta, children }: { c: ReturnType<typeof groupCart>; cta?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <aside className="sticky top-24 flex flex-col gap-4 rounded-[24px] border border-line bg-surface p-5">
+    <aside className="sticky top-24 flex flex-col gap-4 rounded-3xl panel p-5">
       <h2 className="text-base font-bold">خلاصه سفارش</h2>
       {children}
       <dl className="flex flex-col gap-3 text-sm">
@@ -145,7 +145,7 @@ export function Summary({ c, cta, children }: { c: ReturnType<typeof groupCart>;
         <span className="text-xl font-extrabold">{toman(c.total)}</span>
       </div>
       {cta}
-      <p className="text-center text-[11px] leading-5 text-subtle">سفارش هر فروشگاه جداگانه ارسال می‌شود. تا ۷ روز امکان مرجوعی وجود دارد.</p>
+      <p className="text-center text-xs leading-5 text-subtle">سفارش هر فروشگاه جداگانه ارسال می‌شود. تا ۷ روز امکان مرجوعی وجود دارد.</p>
     </aside>
   );
 }

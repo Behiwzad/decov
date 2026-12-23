@@ -10,7 +10,7 @@ const cols = [
       { href: "/products", label: "همه محصولات" },
       { href: "/stores", label: "فروشگاه‌ها" },
       { href: "/visualizer", label: "اتاق هوشمند" },
-      { href: "/#faq", label: "سؤالات متداول" },
+      { href: "/products?offers=1", label: "تخفیف‌دارها" },
     ],
   },
   {
@@ -30,12 +30,12 @@ const cols = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-surface">
+    <footer className="mt-24 border-t border-line">
       <div className="container-x grid gap-12 py-14 md:grid-cols-12">
         <div className="flex flex-col gap-5 md:col-span-4">
           <Logo />
           <p className="max-w-sm text-sm leading-7 text-muted">
-            بازار آنلاین مصالح دکوراتیو با هوش مصنوعی. دیوار و کف خانه‌تان را با محصولات واقعی فروشگاه‌ها، قبل از خرید ببینید.
+            فروشگاه‌ها و محصولات دیوار و کف از سراسر ایران، در یک جا.
           </p>
           <div className="flex gap-2">
             {[InstagramIcon, TelegramIcon, LinkedinIcon, Mail01Icon].map((ic, i) => (
@@ -63,7 +63,7 @@ export function Footer() {
           <h3 className="mb-4 text-sm font-semibold">نماد اعتماد</h3>
           <div className="grid grid-cols-2 gap-2">
             {["enamad", "samandehi"].map((id) => (
-              <div key={id} className="grid aspect-square place-items-center rounded-xl border border-dashed border-line-strong text-center font-mono text-[10px] text-subtle" dir="ltr">
+              <div key={id} className="grid aspect-square place-items-center rounded-xl border border-dashed border-line-strong text-center font-mono text-2xs text-subtle" dir="ltr">
                 {id}
               </div>
             ))}

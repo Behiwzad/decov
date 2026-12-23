@@ -1,50 +1,23 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-// iOS-style squircle (continuous corners) in a 32 box
-const SQUIRCLE = "M16 0C27.6 0 32 4.4 32 16S27.6 32 16 32 0 27.6 0 16 4.4 0 16 0Z";
+/** Decov's original mark (a D holding a roof), traced 1:1 from the old design file. */
+const MARK =
+  "M32.53 6L14.57 6L14.57 26.47L2.56 35.51L14.39 35.51L14.57 35.38L14.63 35.34L24.7 28.03L29.44 24.59L29.71 24.39L29.95 24.59L43.23 35.54L44.51 36.59C44.3 36.96 44.06 37.31 43.81 37.65C41.4 40.95 37.44 42.91 32.53 42.91L24.7 42.91L24.7 32.6L29.58 26.31L24.7 29.85L14.87 36.99L14.56 36.99L14.56 52L34.26 52C42 51.56 48.33 48.17 52.32 43.03C52.97 42.19 53.5 41.4 53.97 40.58C54.95 38.89 55.71 37.07 56.22 35.13L50.24 30.49L46.34 27.46L46.27 27.4L40.22 22.7L39.7 22.29L30.07 14.79L29.6 15.14L24.7 18.83L24.7 15.14L26.93 15.14L29.92 12.82L32.96 15.15C39.69 15.31 44.57 19.3 45.99 25.29L45.99 25.32L48.85 27.53L56.58 33.52C56.86 32.07 57 30.57 57 29.03L57 28.89C57 15.93 47 6 32.53 6Z";
 
-/**
- * Mark: an isometric room corner (two walls + a floor — the surfaces Decov
- * understands) on a deep-blue squircle lit from the top-right edge.
- */
 export function LogoMark({ size = 34, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="dv-logo-bg" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3b6dff" />
-          <stop offset=".55" stopColor="#1438b8" />
-          <stop offset="1" stopColor="#07134a" />
-        </linearGradient>
-        <linearGradient id="dv-logo-rim" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".75" />
-          <stop offset=".45" stopColor="#fff" stopOpacity=".12" />
-          <stop offset="1" stopColor="#fff" stopOpacity=".05" />
-        </linearGradient>
-        <radialGradient id="dv-logo-glow" cx="1" cy="0" r="1">
-          <stop offset="0" stopColor="#9db7ff" stopOpacity=".55" />
-          <stop offset="1" stopColor="#9db7ff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <path d={SQUIRCLE} fill="url(#dv-logo-bg)" />
-      <path d={SQUIRCLE} fill="url(#dv-logo-glow)" />
-      <path d={SQUIRCLE} fill="none" stroke="url(#dv-logo-rim)" strokeWidth="1.2" transform="translate(.6 .6) scale(.9625)" />
-      <path d="M16 7.5 16 17 8.5 21.3 8.5 11.8Z" fill="#fff" opacity=".96" />
-      <path d="M16 7.5 23.5 11.8 23.5 21.3 16 17Z" fill="#fff" opacity=".58" />
-      <path d="M16 17 23.5 21.3 16 25.6 8.5 21.3Z" fill="#ff7a2e" />
+    <svg width={size} height={size} viewBox="1.5 1 56.5 56" className={cn("fill-brand-500", className)} aria-hidden>
+      <path d={MARK} />
     </svg>
   );
 }
 
 export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
   return (
-    <Link href={href} className={cn("group flex shrink-0 items-center gap-2.5", className)} aria-label="دکووی — صفحه اصلی">
-      <LogoMark className="transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-rotate-6 group-hover:scale-105" />
-      <span className="flex flex-col leading-none">
-        <span className="text-[17px] font-extrabold tracking-tight">دکووی</span>
-        <span className="mt-1.5 whitespace-nowrap text-[10px] font-medium text-subtle">بازار هوشمند دیوار و کف</span>
-      </span>
+    <Link href={href} className={cn("flex shrink-0 items-center gap-2", className)} aria-label="دکووی — صفحه اصلی">
+      <LogoMark size={36} />
+      <span className="text-lg font-bold text-fg max-[22rem]:hidden">دکووی</span>
     </Link>
   );
 }

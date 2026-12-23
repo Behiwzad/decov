@@ -1,102 +1,52 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Backdrop in the language of the product: a tiling of isometric room
- * corners (two walls + a floor). A slow scan line sweeps across, and as it
- * passes, some walls get "wallpaper" and some floors get "tiles" for a moment
- * — what Decov's AI does to a photo — then return to bare outlines.
- * Pure SVG + CSS animation, no glow, no shadow.
- */
+// isometric tiles: the same wall/wall/floor corner the products cover
+const R = 44;
+const W = Math.round(R * Math.sqrt(3) * 100) / 100;
+const H = R * 3;
 
-const S = 30; // hexagon radius
-const A = S * 0.866;
-const W = 1680;
-const H = 560;
-const T = 14; // seconds per sweep
+// wider than a 4K screen and centred, so the lattice always runs past both edges
+const WIDTH = 3840;
 
-type Face = { d: string; kind: "wall" | "floor"; delay: number };
+const cube = (x: number, y: number) =>
+  `M${x} ${y - R}L${x + W / 2} ${y - R / 2}V${y + R / 2}L${x} ${y + R}L${x - W / 2} ${y + R / 2}V${y - R / 2}ZM${x - W / 2} ${y - R / 2}L${x} ${y}L${x + W / 2} ${y - R / 2}M${x} ${y}V${y + R}`;
 
-const lines: string[] = [];
-const faces: Face[] = [];
+/** Faces that glow in turn: column, row, face. Even rows sit on the grid, odd rows half a tile across. */
+const LIT: [number, number, "top" | "left" | "right"][] = [
+  [2, 1, "top"], [4, 3, "left"], [5, 0, "right"], [7, 2, "top"], [9, 1, "left"], [10, 4, "right"], [12, 0, "top"],
+  [13, 3, "left"], [15, 1, "right"], [16, 4, "top"], [18, 2, "left"], [20, 0, "right"], [21, 3, "top"], [1, 5, "right"], [22, 5, "left"],
+];
 
-// deterministic pseudo-random, so server and client render the same
-const rnd = (i: number) => {
-  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
+const face = (c: number, r: number, f: "top" | "left" | "right") => {
+  const x = c * W + (r % 2 ? W / 2 : 0);
+  const y = (r * H) / 2;
+  const h = W / 2;
+  if (f === "top") return `M${x} ${y - R}L${x + h} ${y - R / 2}L${x} ${y}L${x - h} ${y - R / 2}Z`;
+  const k = f === "right" ? h : -h;
+  return `M${x} ${y}L${x + k} ${y - R / 2}V${y + R / 2}L${x} ${y + R}Z`;
 };
 
-let n = 0;
-for (let row = 0; row * S * 1.5 < H + S * 2; row++) {
-  for (let col = 0; col * A * 2 < W + A * 2; col++) {
-    const cx = col * A * 2 + (row % 2 ? A : 0);
-    const cy = row * S * 1.5;
-    const P = (x: number, y: number) => `${(cx + x).toFixed(1)} ${(cy + y).toFixed(1)}`;
-    const top = P(0, -S);
-    const ul = P(-A, -S / 2);
-    const ur = P(A, -S / 2);
-    const ll = P(-A, S / 2);
-    const lr = P(A, S / 2);
-    const bot = P(0, S);
-    const c = P(0, 0);
-    // the corner: vertical edge up, two floor edges down-left / down-right, plus the hexagon rim
-    lines.push(`M${c}L${top}M${c}L${ll}M${c}L${lr}M${top}L${ur}L${lr}L${bot}L${ll}L${ul}Z`);
+const FACES = [...LIT, ...LIT.map(([c, r, f]) => [c + 25, r, f] as const)];
 
-    const r = rnd(n++);
-    if (r < 0.13) {
-      // the sweep runs right → left (RTL), so the right side lights up first
-      const delay = (1 - cx / W) * T * 0.8;
-      const pick = Math.floor(rnd(n + 999) * 3);
-      if (pick === 0) faces.push({ d: `M${c}L${top}L${ul}L${ll}Z`, kind: "wall", delay });
-      else if (pick === 1) faces.push({ d: `M${c}L${top}L${ur}L${lr}Z`, kind: "wall", delay });
-      else faces.push({ d: `M${c}L${ll}L${bot}L${lr}Z`, kind: "floor", delay });
-    }
-  }
-}
-const grid = lines.join("");
-
+/** Page-top backdrop: a quiet tile lattice under one faint light. A few faces lift slightly, one group after another. */
 export function ArchBackdrop({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", className)}>
-      <svg
-        className="absolute inset-0 h-full w-full text-fg [mask-image:radial-gradient(90%_80%_at_50%_30%,black_30%,transparent_80%)]"
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="xMidYMin slice"
-        fill="none"
-      >
+    <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 -top-32 bottom-0 -z-10 overflow-hidden mask-b-from-40%", className)}>
+      <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,var(--horizon),transparent)]" />
+      <svg width={WIDTH} height="840" className="absolute left-1/2 top-0 -translate-x-1/2 text-muted">
         <defs>
-          {/* wallpaper: fine vertical pinstripes */}
-          <pattern id="bd-wall" width="5" height="5" patternUnits="userSpaceOnUse">
-            <rect width="5" height="5" fill="var(--primary)" fillOpacity=".04" />
-            <path d="M1 0v5" stroke="var(--primary)" strokeOpacity=".2" strokeWidth=".8" />
-          </pattern>
-          {/* floor: small checker tiles */}
-          <pattern id="bd-floor" width="8" height="8" patternUnits="userSpaceOnUse">
-            <rect width="8" height="8" fill="var(--accent)" fillOpacity=".04" />
-            <path d="M0 0h4v4H0zM4 4h4v4H4z" fill="var(--accent)" fillOpacity=".13" />
+          <pattern id="tiles" width={W} height={H} patternUnits="userSpaceOnUse">
+            <path d={[cube(0, 0), cube(W, 0), cube(W / 2, H / 2), cube(0, H), cube(W, H)].join("")} fill="none" stroke="currentColor" strokeOpacity="0.1" />
           </pattern>
         </defs>
-
-        <path d={grid} stroke="currentColor" strokeOpacity=".075" strokeWidth="1" strokeLinejoin="round" />
-
-        {faces.map((f, i) => (
-          <path
-            key={i}
-            d={f.d}
-            fill={`url(#bd-${f.kind})`}
-            stroke={f.kind === "wall" ? "var(--primary)" : "var(--accent)"}
-            strokeOpacity=".28"
-            strokeWidth="1"
-            className="bd-face"
-            style={{ animationDelay: `${f.delay.toFixed(2)}s` }}
-          />
-        ))}
-
-        {/* the scan line */}
-        <g className="bd-scan">
-          <path d={`M0 0V${H}`} stroke="var(--primary)" strokeOpacity=".35" strokeWidth="1" />
-          <path d={`M0 0V${H}`} stroke="var(--primary)" strokeOpacity=".12" strokeWidth="1" strokeDasharray="2 6" transform="translate(10 0)" />
-        </g>
+        <rect width={WIDTH} height="840" fill="url(#tiles)" />
       </svg>
+      {/* three layers in all, so the browser fades three pictures instead of thirty shapes */}
+      {[0, 1, 2].map((g) => (
+        <svg key={g} width={WIDTH} height="840" className={"absolute left-1/2 top-0 -translate-x-1/2 animate-breathe fill-violet-200 opacity-5"} style={{ animationDelay: `${-g * 3}s` }}>
+          <path d={FACES.filter((_, i) => i % 3 === g).map(([c, r, f]) => face(c, r, f)).join("")} />
+        </svg>
+      ))}
     </div>
   );
 }

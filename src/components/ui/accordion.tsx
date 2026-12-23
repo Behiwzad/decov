@@ -17,10 +17,10 @@ export function Accordion({ items }: { items: { q: string; a: string }[] }) {
               type="button"
               onClick={() => setOpen(isOpen ? null : i)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start text-[15px] font-semibold md:px-6 md:py-5"
+              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start text-base font-semibold md:px-6 md:py-5"
             >
               {it.q}
-              <span className={cn("grid size-8 shrink-0 place-items-center rounded-full transition-all duration-300", isOpen ? "rotate-45 bg-fg text-bg" : "bg-surface-2 text-muted")}>
+              <span className={cn("grid size-8 shrink-0 place-items-center rounded-full transition duration-300", isOpen ? "rotate-45 bg-primary-solid text-white" : "bg-surface-2 text-muted")}>
                 <Icon icon={PlusSignIcon} size={16} />
               </span>
             </button>
