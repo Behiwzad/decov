@@ -43,7 +43,7 @@ export function ArchBackdrop({ className }: { className?: string }) {
       </svg>
       {/* three layers in all, so the browser fades three pictures instead of thirty shapes */}
       {[0, 1, 2].map((g) => (
-        <svg key={g} width={WIDTH} height="840" className={"absolute left-1/2 top-0 -translate-x-1/2 animate-breathe fill-violet-200 opacity-5"} style={{ animationDelay: `${-g * 3}s` }}>
+        <svg key={g} width={WIDTH} height="840" className={"absolute left-1/2 top-0 -translate-x-1/2 animate-breathe fill-lattice opacity-5"} style={{ animationDelay: `${-g * 3}s` }}>
           <path d={FACES.filter((_, i) => i % 3 === g).map(([c, r, f]) => face(c, r, f)).join("")} />
         </svg>
       ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useScrollLock } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
 import { Icon, Tick02Icon } from "./icon";
@@ -11,6 +11,7 @@ export type Option<T extends string> = { value: T; label: ReactNode; hint?: Reac
 /**
  * Custom dropdown — replaces native <select> everywhere so the menu matches
  * the design system. Keyboard: ↑/↓ to move, Enter to pick, Esc to close.
+ * The menu opens in the browser's top layer, so no panel around it can cut it off.
  */
 export function Select<T extends string>({
   value,
@@ -20,7 +21,6 @@ export function Select<T extends string>({
   size = "md",
   label,
   className,
-  menuClassName,
 }: {
   value: T;
   onChange: (v: T) => void;
@@ -29,11 +29,11 @@ export function Select<T extends string>({
   size?: "sm" | "md";
   label?: string;
   className?: string;
-  menuClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
   const root = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLUListElement>(null);
   const id = useId();
   useScrollLock(open);
   const current = options.find((o) => o.value === value) ?? options[0];
@@ -45,6 +45,32 @@ export function Select<T extends string>({
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, [open, options, value]);
+
+  useLayoutEffect(() => {
+    const el = menu.current;
+    if (!open || !el || !root.current) return;
+    const EDGE = 8;
+    const box = root.current.getBoundingClientRect();
+    const page = document.documentElement.clientWidth;
+    const width = Math.min(Math.max(box.width, 224), page - 2 * EDGE);
+    // a wider menu keeps the field's outer edge and grows toward the middle of the page
+    const side = box.left + box.width / 2 < page / 2 ? box.left : box.right - width;
+    const left = Math.min(Math.max(side, EDGE), page - width - EDGE);
+    const below = innerHeight - box.bottom - 2 * EDGE;
+    const above = box.top - 2 * EDGE;
+    const up = below < 200 && above > below;
+    Object.assign(el.style, {
+      width: `${width}px`,
+      left: `${left}px`,
+      top: up ? "auto" : `${box.bottom + EDGE}px`,
+      bottom: up ? `${innerHeight - box.top + EDGE}px` : "auto",
+      maxHeight: `${Math.min(up ? above : below, 320)}px`,
+    });
+    el.showPopover();
+    const close = () => setOpen(false);
+    window.addEventListener("resize", close);
+    return () => window.removeEventListener("resize", close);
+  }, [open]);
 
   const pick = (v: T) => {
     onChange(v);
@@ -90,16 +116,16 @@ export function Select<T extends string>({
       <AnimatePresence>
         {open && (
           <motion.ul
+            ref={menu}
             id={id}
             role="listbox"
+            aria-label={label}
+            popover="manual"
             initial={{ opacity: 0, y: -6, scale: 0.98, filter: "blur(4px)" }}
             animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.18 }}
-            className={cn(
-              "scroll-thin absolute inset-x-0 top-full z-40 mt-2 flex max-h-72 min-w-48 origin-top flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-2xl popover p-1.5",
-              menuClassName,
-            )}
+            className="scroll-thin fixed inset-auto m-0 flex origin-top flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-2xl popover p-1.5 text-fg"
           >
             {options.map((o, i) => {
               const on = o.value === value;
@@ -110,7 +136,7 @@ export function Select<T extends string>({
                   aria-selected={on}
                   onPointerEnter={() => setHi(i)}
                   onClick={() => pick(o.value)}
-                  className={cn("flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-colors", i === hi && "bg-surface-2", on ? "font-semibold text-fg" : "text-muted")}
+                  className={cn("flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-colors", i === hi && "bg-surface-2", on ? "font-semibold text-fg" : "text-muted")}
                 >
                   {o.icon}
                   <span className="flex min-w-0 flex-1 flex-col">

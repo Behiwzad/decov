@@ -27,11 +27,11 @@ export function PageHeader({ crumbs, title, desc, action }: { crumbs: { href?: s
   return (
     <section className="relative isolate">
       <ArchBackdrop />
-      <div className="container-x flex flex-col gap-5 pb-10 pt-8 md:flex-row md:items-end md:justify-between md:pb-12 md:pt-12">
-        <div className="flex max-w-2xl flex-col gap-4">
+      <div className="container-x flex flex-col gap-3 pb-5 pt-4 md:flex-row md:items-center md:justify-between md:pt-5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <Breadcrumbs crumbs={crumbs} />
-          <h1 className={cn("text-3xl font-bold md:text-4xl md:leading-[1.3]", typeof title === "string" && "text-soft")}>{title}</h1>
-          {desc && <p className="text-base leading-8 text-muted">{desc}</p>}
+          <h1 className={cn("text-2xl font-bold leading-10 md:text-3xl md:leading-11", typeof title === "string" && "text-soft")}>{title}</h1>
+          {desc && <p className="text-sm leading-6 text-muted">{desc}</p>}
         </div>
         {action}
       </div>

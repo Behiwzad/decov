@@ -1,10 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./logo";
-import { SearchBox } from "./search-box";
+import { ThemeButton } from "./theme";
 import { ButtonLink } from "@/components/ui/button";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { Icon, Menu01Icon, Cancel01Icon, ShoppingBag01Icon, AiMagicIcon, FavouriteIcon, ArrowDown01Icon, Search01Icon } from "@/components/ui/icon";
@@ -15,11 +16,13 @@ import { useScrollLock } from "@/lib/scroll-lock";
 import { cx } from "@/lib/cx";
 import { fa } from "@/lib/utils";
 
+const loadSearch = () => import("./search-dialog");
+const SearchDialog = dynamic(() => loadSearch().then((m) => m.SearchDialog), { ssr: false });
+
 const nav = [
   { href: "/", label: "خانه" },
   { href: "/products", label: "محصولات" },
   { href: "/stores", label: "فروشگاه‌ها" },
-  { href: "/products?offers=1", label: "تخفیف‌دارها", wide: true },
   { href: "/visualizer", label: "اتاق هوشمند", badge: true },
   { href: "/pricing", label: "همکاری با ما", wide: true },
 ];
@@ -28,7 +31,8 @@ const iconButton = "relative grid size-11 place-items-center rounded-xl transiti
 
 export function Header() {
   const pathname = usePathname();
-  const [menu, setMenu] = useState<"none" | "mobile" | "categories" | "search">("none");
+  const [menu, setMenu] = useState<"none" | "mobile" | "categories">("none");
+  const [searching, setSearching] = useState(false);
   useScrollLock(menu !== "none");
   const count = useCartCount();
   const favs = useFavorites().length;
@@ -46,8 +50,33 @@ export function Header() {
     };
   }, [menu]);
 
+  const openSearch = () => {
+    setMenu("none");
+    setSearching(true);
+  };
+
+  // Ctrl/Cmd + K anywhere, or "/" when no field has the focus. `code` works on a Persian keyboard too.
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const typing = (e.target as Element).closest?.("input, textarea, select, [contenteditable]");
+      if (!((e.ctrlKey || e.metaKey) && e.code === "KeyK") && !(e.key === "/" && !typing)) return;
+      if (document.querySelector("dialog[open]")) return e.preventDefault();
+      e.preventDefault();
+      setMenu("none");
+      setSearching(true);
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, []);
+
+  // fetched once the page has settled, so the first opening does not wait for it
+  useEffect(() => {
+    const t = setTimeout(loadSearch, 4000);
+    return () => clearTimeout(t);
+  }, []);
+
   const close = () => setMenu("none");
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : !href.includes("?") && pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const toggle = (m: typeof menu) => setMenu(menu === m ? "none" : m);
   const item = "flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm transition-colors xl:px-3";
 
@@ -84,16 +113,19 @@ export function Header() {
         </nav>
         <div className="flex items-center">
           <button
-            data-menu
             type="button"
-            onClick={() => toggle("search")}
+            onClick={openSearch}
+            onPointerEnter={loadSearch}
+            onFocus={loadSearch}
             aria-label="جستجو"
-            aria-expanded={menu === "search"}
-            aria-controls="search-panel"
-            className={cx(iconButton, menu === "search" ? "bg-primary-soft text-primary" : "text-muted hover:text-fg")}
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+K Meta+K"
+            title="جستجو (Ctrl + K)"
+            className={cx(iconButton, "text-muted hover:text-fg")}
           >
             <Icon icon={Search01Icon} />
           </button>
+          <ThemeButton className={cx(iconButton, "text-muted hover:text-fg")} />
           <Link href="/favorites" aria-label="علاقه‌مندی‌ها" className={cx(iconButton, "text-muted hover:text-fg max-sm:hidden")}>
             <Icon icon={FavouriteIcon} />
             {favs > 0 && <span className="absolute end-2.5 top-2.5 size-2 rounded-full bg-primary" />}
@@ -152,11 +184,7 @@ export function Header() {
           </ul>
         </div>
       )}
-      {menu === "search" && (
-        <div data-menu id="search-panel" className="popover bg-surface/80! backdrop-blur-2xl absolute inset-x-5 top-full mt-2 rounded-2xl p-2 md:inset-x-8 lg:start-auto lg:w-xl">
-          <SearchBox id="search" autoFocus onDone={close} />
-        </div>
-      )}
+      {searching && <SearchDialog onClose={() => setSearching(false)} />}
     </header>
   );
 }

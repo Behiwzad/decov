@@ -78,7 +78,7 @@ export function ApiEditor() {
   const current = starts.findLastIndex((s) => s <= shown);
 
   return (
-    <div ref={box} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-neutral-950 shadow-lg">
+    <div ref={box} data-theme="dark" className="min-w-0 overflow-hidden rounded-2xl border border-line bg-neutral-950 shadow-lg">
       <div dir="ltr" className="flex h-11 items-center gap-4 border-b border-line bg-surface px-4">
         <span aria-hidden className="flex gap-1.5">
           <i className="size-2.5 rounded-full bg-error-400" />

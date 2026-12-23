@@ -7,11 +7,12 @@ import { flushSync } from "react-dom";
 import { useScrollLock } from "@/lib/scroll-lock";
 import { MotionProductCard } from "./motion-product-card";
 import { categories, products, stores, type CategorySlug, type Surface } from "@/lib/data";
-import { cn, fa, faCompact, normalizeFa } from "@/lib/utils";
-import { Icon, Search01Icon, FilterHorizontalIcon, Cancel01Icon, AiMagicIcon, Tick02Icon } from "@/components/ui/icon";
+import { cn, fa, faCompact } from "@/lib/utils";
+import { Icon, Search01Icon, DiscountTag01Icon, FilterHorizontalIcon, Cancel01Icon, AiMagicIcon, Tick02Icon } from "@/components/ui/icon";
 import { PlanBadge, StoreAvatar } from "@/components/ui/bits";
 import { Select } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/empty-state";
+import { searchProducts, words } from "@/lib/search";
 import { textureStyle } from "@/lib/texture";
 import { Button } from "@/components/ui/button";
 
@@ -32,22 +33,24 @@ export function ProductsExplorer() {
   const cat = params.get("category");
   const valid = categories.some((c) => c.slug === cat) ? (cat as CategorySlug) : null;
   const sort = params.get("sort");
+  const wanted = params.get("surface");
   return (
     <Explorer
       key={params.toString()}
       initialCat={valid}
       initialQuery={params.get("q") ?? ""}
       initialOffers={params.get("offers") === "1"}
+      initialSurface={wanted === "wall" || wanted === "floor" ? wanted : "all"}
       initialSort={SORTS.includes(sort as Sort) ? (sort as Sort) : "popular"}
     />
   );
 }
 
-function Explorer({ initialCat, initialQuery, initialOffers, initialSort }: { initialCat: CategorySlug | null; initialQuery: string; initialOffers: boolean; initialSort: Sort }) {
+function Explorer({ initialCat, initialQuery, initialOffers, initialSurface, initialSort }: { initialCat: CategorySlug | null; initialQuery: string; initialOffers: boolean; initialSurface: Surface | "all"; initialSort: Sort }) {
   const [q, setQ] = useState(initialQuery);
   const [offers, setOffers] = useState(initialOffers);
   const [cats, setCats] = useState<CategorySlug[]>(initialCat ? [initialCat] : []);
-  const [surface, setSurface] = useState<Surface | "all">("all");
+  const [surface, setSurface] = useState<Surface | "all">(initialSurface);
   const [storeSel, setStoreSel] = useState<string[]>([]);
   const [aiOnly, setAiOnly] = useState(false);
   const [range, setRange] = useState<[number, number]>([PMIN, PMAX]);
@@ -99,9 +102,11 @@ function Explorer({ initialCat, initialQuery, initialOffers, initialSort }: { in
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
   const list = useMemo(() => {
+    const terms = words(q);
+    const hits = terms.length ? new Set(searchProducts(terms)) : null; // the same matching as the site search
     let l = products.filter((p) => {
       const st = stores.find((s) => s.slug === p.store)!;
-      if (q && !normalizeFa(`${p.name} ${st.name}`).includes(normalizeFa(q))) return false;
+      if (hits && !hits.has(p)) return false;
       if (offers && !p.oldPrice) return false;
       if (cats.length && !cats.includes(p.category)) return false;
       if (surface !== "all" && !p.surface.includes(surface)) return false;
@@ -139,6 +144,16 @@ function Explorer({ initialCat, initialQuery, initialOffers, initialSort }: { in
 
   const filters = (
     <div className="flex flex-col divide-y divide-line">
+      <label className="flex cursor-pointer items-center gap-2.5 py-4">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-warning/10 text-warning">
+          <Icon icon={DiscountTag01Icon} size={18} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-sm font-bold">فقط تخفیف‌دارها</span>
+          <span className="text-xs text-muted">{fa(products.filter((p) => p.oldPrice).length)} محصول</span>
+        </span>
+        <Switch on={offers} onChange={setOffers} />
+      </label>
       <FilterGroup title="سطح" summary={surface === "all" ? undefined : surface === "wall" ? "دیوار" : "کف"}>
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
           {(["all", "wall", "floor"] as const).map((s) => (
@@ -284,7 +299,7 @@ function Explorer({ initialCat, initialQuery, initialOffers, initialSort }: { in
         </div>
       </aside>
 
-      <div ref={results} className="flex min-w-0 flex-col gap-6">
+      <div ref={results} className="flex min-w-0 flex-col gap-4">
         {/* toolbar */}
         <div data-glide className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
@@ -309,7 +324,6 @@ function Explorer({ initialCat, initialQuery, initialOffers, initialSort }: { in
               onChange={setSort}
               label="مرتب‌سازی"
               className="flex-1 sm:w-48 sm:flex-none"
-              menuClassName="start-auto"
               icon={
                 <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
                   <path d="M3 5h14M5.5 10h9M8 15h4" />
@@ -334,12 +348,16 @@ function Explorer({ initialCat, initialQuery, initialOffers, initialSort }: { in
           <span className="text-sm text-muted">
             <span className="font-bold text-fg">{fa(list.length)}</span> محصول
           </span>
+          <button
+            type="button"
+            aria-pressed={offers}
+            onClick={() => setOffers(!offers)}
+            className={cn("flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors", offers ? "border-warning/50 bg-warning/10 text-warning" : "border-line-strong text-fg hover:bg-surface-2")}
+          >
+            <Icon icon={offers ? Tick02Icon : DiscountTag01Icon} size={15} />
+            تخفیف‌دارها
+          </button>
           <AnimatePresence>
-            {offers && (
-              <Chip key="offers" onRemove={() => setOffers(false)}>
-                تخفیف‌دار
-              </Chip>
-            )}
             {cats.map((c) => (
               <Chip key={c} onRemove={() => setCats(cats.filter((x) => x !== c))}>
                 {categories.find((x) => x.slug === c)!.name}
@@ -359,7 +377,7 @@ function Explorer({ initialCat, initialQuery, initialOffers, initialSort }: { in
         </div>
 
         {list.length ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {list.map((p) => (
                 <MotionProductCard key={p.id} product={p} layoutDependency={list} />

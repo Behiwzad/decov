@@ -5,6 +5,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { HideOn } from "@/components/layout/hide-on";
+import { ThemeScript } from "@/components/layout/theme";
 import { Toaster } from "@/components/layout/toaster";
 import { StarShape } from "@/components/ui/icon";
 import { asset } from "@/lib/asset";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: { images: [asset("/images/og-cover.webp")] },
 };
 
-export const viewport: Viewport = { themeColor: "#100e24", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#100e24", colorScheme: "dark light" };
 
 // Persian letters and digits only, weights 400 to 800 at normal width: cut from YekanBakhFaNum-VF.ttf for the web
 const yekanBakh = localFont({
@@ -36,8 +37,9 @@ const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-gei
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl">
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body className={`${geist.variable} ${yekanBakh.variable} min-h-dvh font-sans antialiased`}>
+        <ThemeScript />
         <StarShape />
         <Header />
         <main>{children}</main>

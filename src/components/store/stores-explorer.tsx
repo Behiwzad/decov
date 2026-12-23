@@ -1,11 +1,11 @@
 "use client";
 
-import { motion } from "motion/react";
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { StoreCard } from "./store-card";
 import { categories, cities, stores, type CategorySlug } from "@/lib/data";
-import { cn, fa } from "@/lib/utils";
+import { fa } from "@/lib/utils";
 import { Icon, Search01Icon, Location01Icon } from "@/components/ui/icon";
+import { ScrollTabs } from "@/components/ui/scroll-tabs";
 import { Select } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
@@ -68,7 +68,7 @@ export function StoresExplorer() {
   const shown = useMemo(() => new Set(list.map((s) => s.slug)), [list]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 md:flex-row">
         <div className="relative flex-1">
           <Icon icon={Search01Icon} size={18} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-subtle" />
@@ -89,19 +89,7 @@ export function StoresExplorer() {
         />
       </div>
 
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
-        {[{ slug: "all" as const, name: "همه" }, ...categories].map((c) => (
-          <button
-            key={c.slug}
-            type="button"
-            onClick={() => setCat(c.slug)}
-            className={cn("relative h-9 shrink-0 rounded-lg px-4 text-sm transition-colors", cat === c.slug ? "text-white" : "panel text-muted hover:text-fg")}
-          >
-            {cat === c.slug && <motion.span layoutId="store-cat" className="absolute inset-0 rounded-lg bg-primary-solid" transition={{ type: "spring", stiffness: 700, damping: 48 }} />}
-            <span className="relative">{c.name}</span>
-          </button>
-        ))}
-      </div>
+      <ScrollTabs label="دسته‌بندی" value={cat} onChange={setCat} tabs={[{ id: "all" as const, name: "همه" }, ...categories.map((c) => ({ id: c.slug, name: c.name }))]} />
 
       <p className="text-sm text-muted">
         <span className="font-bold text-fg">{fa(list.length)}</span> فروشگاه

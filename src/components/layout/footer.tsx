@@ -30,8 +30,8 @@ const cols = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="container-x grid gap-12 py-14 md:grid-cols-12">
+    <footer className="mt-16 border-t border-line">
+      <div className="container-x grid gap-10 py-10 md:grid-cols-12">
         <div className="flex flex-col gap-5 md:col-span-4">
           <Logo />
           <p className="max-w-sm text-sm leading-7 text-muted">

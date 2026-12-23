@@ -28,10 +28,10 @@ export function FavoritesView() {
 
   return (
     <>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold md:text-4xl">علاقه‌مندی‌ها</h1>
-          <p className="mt-2 text-sm text-muted">{mounted && items.length ? `${fa(items.length)} محصول ذخیره کرده‌ای` : "محصولاتی که قلبشان را بزنی اینجا می‌مانند."}</p>
+          <h1 className="text-2xl font-bold leading-10 md:text-3xl md:leading-11">علاقه‌مندی‌ها</h1>
+          <p className="mt-1 text-sm text-muted">{mounted && items.length ? `${fa(items.length)} محصول ذخیره کرده‌ای` : "محصولاتی که قلبشان را بزنی اینجا می‌مانند."}</p>
         </div>
         {mounted && items.length > 0 && (
           <div className="flex gap-2">

@@ -47,10 +47,10 @@ async function ProductContent({ params }: { params: Promise<{ id: string }> }) {
   ];
 
   return (
-    <div className="container-x pt-6 md:pt-10">
+    <div className="container-x pt-4 md:pt-5">
       <Breadcrumbs crumbs={[{ href: "/", label: "خانه" }, { href: "/products", label: "محصولات" }, { href: `/products?category=${cat.slug}`, label: cat.name }, { label: product.name }]} />
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="mt-4 grid gap-8 lg:grid-cols-12 lg:gap-12">
         <Reveal className="lg:col-span-7">
           <ProductGallery product={product} />
         </Reveal>
@@ -62,9 +62,9 @@ async function ProductContent({ params }: { params: Promise<{ id: string }> }) {
       <ProductAbout product={product} store={store} specs={specs} />
 
       {similar.length > 0 && (
-        <section className="mt-24">
+        <section className="mt-16">
           <SectionHeading title="محصولات مشابه" desc="از همین دسته یا همین فروشگاه" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {similar.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

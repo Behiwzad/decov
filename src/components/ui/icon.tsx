@@ -25,7 +25,7 @@ export function StarShape() {
 }
 export function Star({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} className="shrink-0 text-warning" aria-hidden>
+    <svg width={size} height={size} className="shrink-0 text-star" aria-hidden>
       <use href="#star" />
     </svg>
   );

@@ -6,6 +6,7 @@ import type { Banner } from "@/content/home";
 import { ImageSlot } from "@/components/ui/image-slot";
 import { Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@/components/ui/icon";
 import { cx } from "@/lib/cx";
+import { textureStyle } from "@/lib/texture";
 import { fa } from "@/lib/utils";
 
 const PERIOD = 6000;
@@ -97,7 +98,8 @@ export function BannerCard({ banner: b, size = "md", priority, hidden, sizes, cl
   const lg = size === "lg";
   return (
     <Link href={b.href} tabIndex={hidden ? -1 : undefined} aria-hidden={hidden} className={cx("group relative block overflow-hidden -outline-offset-2", !lg && "rounded-3xl", className)}>
-      <ImageSlot id={b.image} alt="" label={false} priority={priority} sizes={sizes} className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+      {b.image && <ImageSlot id={b.image} alt="" label={false} priority={priority} sizes={sizes} className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />}
+      {b.texture && <span aria-hidden className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.03]" style={textureStyle(b.texture, 170)} />}
       {/* a soft shade for the slider controls, on the photo and behind the plate */}
       {lg && <span aria-hidden className="absolute inset-x-0 top-0 h-20 bg-linear-to-b from-black/45 to-transparent sm:top-auto sm:bottom-0 sm:h-32 sm:bg-linear-to-t" />}
       <span className={cx("glass absolute flex flex-col", lg ? "inset-x-3 bottom-3 gap-1 rounded-2xl p-4 sm:end-auto sm:start-4 sm:bottom-4 sm:w-80 sm:gap-2 sm:p-6" : "inset-x-2 bottom-2 gap-0.5 rounded-xl px-3 py-2.5 md:px-4")}>

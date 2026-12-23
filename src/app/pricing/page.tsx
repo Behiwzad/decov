@@ -31,20 +31,18 @@ export default function PricingPage() {
         crumbs={[{ href: "/", label: "خانه" }, { label: "ویژه فروشگاه‌ها" }]}
         title={
           <>
-            فروشگاهت را در دکووی بساز؛
-            <br />
-            <span className="text-primary">بگذار مشتری قبل از خرید ببیند.</span>
+            فروشگاهت را در دکووی بساز؛ <span className="text-primary">بگذار مشتری قبل از خرید ببیند.</span>
           </>
         }
         desc="سایت فروشگاهی اختصاصی، حضور در بازار دکووی و ابزار هوش مصنوعی امتحان محصول در اتاق — همه در یک اشتراک."
         action={
-          <ButtonLink href="#plans" size="xl" variant="inverse">
+          <ButtonLink href="#plans" variant="inverse">
             مشاهده پلن‌ها
           </ButtonLink>
         }
       />
 
-      <section className="container-x pb-20">
+      <section className="container-x pb-10">
         <Stagger className="grid gap-4 md:grid-cols-4">
           {steps.map((s, i) => (
             <StaggerItem key={s.t} className="relative flex flex-col gap-3 rounded-3xl panel p-6">
@@ -59,12 +57,12 @@ export default function PricingPage() {
         </Stagger>
       </section>
 
-      <section id="plans" className="container-x scroll-mt-24 py-12">
+      <section id="plans" className="container-x scroll-mt-24 py-10">
         <SectionHeading center eyebrow="تعرفه‌ها" title="پلن مناسب کسب‌وکارت را انتخاب کن" desc="۱۴ روز رایگان، بدون نیاز به کارت بانکی." />
         <Plans />
       </section>
 
-      <section id="api" className="container-x scroll-mt-24 py-20">
+      <section id="api" className="container-x scroll-mt-24 py-10">
         <Reveal className="grid items-center gap-10 overflow-hidden rounded-3xl panel p-8 md:p-12 lg:grid-cols-2">
           <div className="flex flex-col gap-4">
             <span className="grid size-12 place-items-center icon-tile rounded-2xl">
@@ -82,7 +80,7 @@ export default function PricingPage() {
         </Reveal>
       </section>
 
-      <section id="faq" className="container-x scroll-mt-24 grid gap-10 py-12 lg:grid-cols-12">
+      <section id="faq" className="container-x scroll-mt-24 grid gap-6 py-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionHeading eyebrow="راهنمای فروشندگان" title="سؤالات فروشندگان" />
         </div>

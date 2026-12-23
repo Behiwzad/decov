@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "علاقه‌مندی‌ها" };
 
 export default function FavoritesPage() {
   return (
-    <div className="container-x py-10 md:py-14">
+    <div className="container-x pb-10 pt-4 md:pt-5">
       <FavoritesView />
     </div>
   );

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PhotoRoom, isRoomId, rooms, type Finish, type RoomId } from "@/components/room/photo-room";
+import { ScrollTabs } from "@/components/ui/scroll-tabs";
 import { Select } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/empty-state";
 import { categories, getProduct, getStore, products, stores, type Product, type Surface } from "@/lib/data";
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import {
   Icon,
   Upload01Icon,
+  Camera01Icon,
   RefreshIcon,
   ViewIcon,
   Layers01Icon,
@@ -31,6 +33,7 @@ import {
   Download01Icon,
 } from "@/components/ui/icon";
 import { ImageSlot } from "@/components/ui/image-slot";
+import { CameraDialog } from "./camera-dialog";
 import { PhotoStage } from "./photo-stage";
 import { exportImage, type ExportFormat } from "@/lib/compose";
 import { asset } from "@/lib/asset";
@@ -326,21 +329,21 @@ export function Visualizer() {
       {/* ─────────── Products panel ─────────── */}
       <aside className="order-2 flex max-h-[640px] flex-col overflow-hidden rounded-3xl panel lg:order-3 lg:max-h-none">
         <ProductPicker surface={surface} applied={applied[surface]} onPick={apply} disabled={phase !== "ready"} />
-        <div className="flex flex-col gap-3 border-t border-line p-4">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted">جمع این طراحی</span>
-            <span className="font-extrabold">{total ? toman(total) : "—"}</span>
-          </div>
-          <span className="-mt-2 text-xs text-subtle">قیمت هر واحد؛ مقدار دقیق در صفحه محصول محاسبه می‌شود.</span>
+        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
+          <p className="flex min-w-0 flex-col" title="قیمت هر واحد؛ مقدار دقیق در صفحه محصول محاسبه می‌شود.">
+            <span className="truncate text-xs text-muted">جمع قیمت واحد</span>
+            <span className="whitespace-nowrap text-sm font-extrabold">{total ? toman(total) : "—"}</span>
+          </p>
           <Button
-            variant="inverse"
+            size="md"
             disabled={!total}
+            className="shrink-0"
             onClick={() => {
               (["wall", "floor"] as const).forEach((s) => applied[s] && addToCart(applied[s]!.id, 1, applied[s]!.name));
             }}
           >
-            <Icon icon={ShoppingBag01Icon} size={18} />
-            افزودن طراحی به سبد
+            <Icon icon={ShoppingBag01Icon} size={16} />
+            افزودن به سبد
           </Button>
         </div>
       </aside>
@@ -373,49 +376,52 @@ function ToolButton({ label, active, children, className, ...rest }: { label: st
   );
 }
 
-/** One quiet row: press it to choose a photo, or drop one on it. */
+/** The visitor's own room: choose a photo (or drop one here), or take one now. */
 function UploadBox({ onFile }: { onFile: (f: File) => void }) {
   const [over, setOver] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const [camera, setCamera] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const shot = useRef<HTMLInputElement>(null);
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = ""; // so the same photo can be chosen again
+    if (f) onFile(f);
+  };
+  // phones have a better camera app than a web page can offer
+  const takePhoto = () => (matchMedia("(pointer: coarse)").matches ? shot.current?.click() : setCamera(true));
+  const tile = "group flex h-16 flex-col items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border text-xs font-semibold transition-colors";
+  const icon = "text-primary transition-transform duration-200 group-hover:-translate-y-0.5";
+
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => input.current?.click()}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          const f = e.dataTransfer.files[0];
-          if (f) onFile(f);
-        }}
-        className={cn(
-          "group flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start transition-colors",
-          over ? "border-primary bg-primary-soft" : "border-line bg-surface-2 hover:border-line-strong",
-        )}
-      >
-        <Icon icon={Upload01Icon} size={20} className="shrink-0 text-primary transition-transform duration-200 group-hover:-translate-y-0.5" />
-        <span className="flex min-w-0 flex-col whitespace-nowrap">
-          <span className="text-sm font-semibold">{over ? "عکس را همین‌جا رها کن" : "آپلود عکس اتاق"}</span>
-          <span className="text-xs text-muted">JPG یا PNG تا ۱۲ مگابایت</span>
-        </span>
-      </button>
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = ""; // so the same photo can be chosen again
-          if (f) onFile(f);
-        }}
-      />
-    </>
+    <div
+      className="flex flex-col gap-2"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        const f = e.dataTransfer.files[0];
+        if (f) onFile(f);
+      }}
+    >
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => file.current?.click()} className={cn(tile, over ? "border-primary bg-primary-soft" : "border-line bg-surface-2 hover:border-line-strong")}>
+          <Icon icon={Upload01Icon} size={20} className={icon} />
+          {over ? "همین‌جا رها کن" : "آپلود عکس"}
+        </button>
+        <button type="button" onClick={takePhoto} className={cn(tile, "border-line bg-surface-2 hover:border-line-strong")}>
+          <Icon icon={Camera01Icon} size={20} className={icon} />
+          گرفتن عکس
+        </button>
+      </div>
+      <p className="text-center text-xs text-muted">JPG یا PNG تا ۱۲ مگابایت</p>
+      <input ref={file} type="file" accept="image/*" hidden onChange={onChange} />
+      <input ref={shot} type="file" accept="image/*" capture="environment" hidden onChange={onChange} />
+      {camera && <CameraDialog onShot={onFile} onClose={() => setCamera(false)} />}
+    </div>
   );
 }
 
@@ -480,47 +486,38 @@ function ProductPicker({ surface, applied, onPick, disabled }: { surface: Surfac
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-col gap-3 border-b border-line p-4">
-        <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2.5 border-b border-line p-3">
+        <div className="flex items-center justify-between px-1">
           <h2 className="flex items-center gap-2 text-sm font-bold">
             <span className={cn("size-2 rounded-full", surface === "wall" ? "bg-primary" : "bg-accent")} />
             محصولات {surface === "wall" ? "دیوار" : "کف"}
           </h2>
           <span className="text-xs text-subtle">{fa(list.length)} مورد</span>
         </div>
-        <div className="relative">
-          <Icon icon={Search01Icon} size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-subtle" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="جستجو…"
-            className="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-sm transition-colors placeholder:text-subtle focus:border-primary focus:bg-surface"
+        <div className="grid grid-cols-2 gap-2">
+          <div className="relative">
+            <Icon icon={Search01Icon} size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-subtle" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="جستجو…"
+              className="h-10 w-full rounded-xl border border-line bg-surface-2 ps-9 pe-3 text-sm transition-colors placeholder:text-subtle focus:border-primary focus:bg-surface"
+            />
+          </div>
+          <Select
+            size="sm"
+            value={store}
+            onChange={setStore}
+            label="فروشگاه"
+            options={[
+              { value: "all", label: "فروشگاه‌ها" },
+              ...stores
+                .filter((s) => s.plan !== "starter")
+                .map((s) => ({ value: s.slug, label: s.name, icon: <StoreAvatar store={s} size={20} /> })),
+            ]}
           />
         </div>
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-          {[{ slug: "all", name: "همه" }, ...cats].map((c) => (
-            <button
-              key={c.slug}
-              type="button"
-              onClick={() => setCat(c.slug)}
-              className={cn("h-8 shrink-0 rounded-lg px-3 text-xs transition-colors", cat === c.slug ? "bg-primary-solid text-white" : "bg-surface-2 text-muted hover:text-fg")}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
-        <Select
-          size="sm"
-          value={store}
-          onChange={setStore}
-          label="فروشگاه"
-          options={[
-            { value: "all", label: "همه فروشگاه‌ها" },
-            ...stores
-              .filter((s) => s.plan !== "starter")
-              .map((s) => ({ value: s.slug, label: s.name, icon: <StoreAvatar store={s} size={20} /> })),
-          ]}
-        />
+        <ScrollTabs small wheel label="دسته‌بندی" value={cat} onChange={setCat} tabs={[{ id: "all", name: "همه" }, ...cats.map((c) => ({ id: c.slug as string, name: c.name }))]} />
       </div>
 
       <div className="scroll-thin flex-1 overflow-y-auto p-2">
@@ -539,7 +536,7 @@ function ProductPicker({ surface, applied, onPick, disabled }: { surface: Surfac
                 exit={{ opacity: 0 }}
                 onClick={() => onPick(p)}
                 className={cn(
-                  "group flex w-full items-center gap-3 rounded-2xl p-2 text-start transition-colors disabled:opacity-50",
+                  "group flex w-full items-center gap-3 rounded-2xl px-2 py-1.5 text-start transition-colors disabled:opacity-50",
                   on ? (surface === "wall" ? "bg-primary-soft ring-1 ring-primary/30" : "bg-accent-soft ring-1 ring-accent/30") : "hover:bg-surface-2",
                 )}
               >
@@ -551,13 +548,13 @@ function ProductPicker({ surface, applied, onPick, disabled }: { surface: Surfac
                     </span>
                   )}
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="truncate text-sm font-semibold">{p.name}</span>
                   <span className="flex items-center gap-1.5 text-xs text-muted">
                     <StoreAvatar store={st} size={16} />
                     <span className="truncate">{st.name}</span>
                   </span>
-                  <span className="text-xs font-bold">
+                  <span className="truncate text-xs font-bold">
                     {toman(p.price)} <span className="font-normal text-subtle">/ {p.unit}</span>
                   </span>
                 </span>

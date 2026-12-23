@@ -4,7 +4,7 @@ const CELL = 88;
 export function OfferPattern() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-(--cut) overflow-hidden lg:inset-y-0 lg:start-0 lg:end-auto lg:h-auto lg:w-(--cut)">
-      <svg className="absolute -top-22 -left-22 h-[calc(100%+5.5rem)] w-[calc(100%+5.5rem)] animate-tags text-white/7">
+      <svg className="absolute -top-22 -left-22 h-[calc(100%+5.5rem)] w-[calc(100%+5.5rem)] animate-tags text-fg/7">
         <defs>
           <pattern id="offer-tags" width={CELL} height={CELL} patternUnits="userSpaceOnUse">
             <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">

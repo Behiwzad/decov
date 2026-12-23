@@ -22,7 +22,10 @@ export function VisualizerSkeleton() {
     <div className="grid gap-4 lg:h-full lg:grid-cols-[232px_1fr_292px] lg:gap-3 xl:grid-cols-[272px_1fr_340px]">
       <div aria-hidden className="order-3 flex flex-col gap-4 overflow-hidden rounded-3xl panel p-4 lg:order-1">
         <div className={cn(bone, "h-5 w-24")} />
-        <div className={cn(bone, "h-16 shrink-0")} />
+        <div className="grid shrink-0 grid-cols-2 gap-2">
+          <div className={cn(bone, "h-16")} />
+          <div className={cn(bone, "h-16")} />
+        </div>
         <div className="grid grid-cols-2 gap-2">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className={cn(bone, "aspect-[4/3]")} />

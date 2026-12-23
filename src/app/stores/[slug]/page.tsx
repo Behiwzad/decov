@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <Suspense fallback={<div className="container-x pt-6"><div className="aspect-[21/7] animate-pulse rounded-3xl bg-surface-2" /></div>}>
+    <Suspense fallback={<div className="-mt-18 h-[35rem] animate-pulse bg-surface-2" />}>
       <StoreContent params={params} />
     </Suspense>
   );

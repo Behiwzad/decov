@@ -1,254 +1,211 @@
-"use client";
-
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
-import type { Product, Store } from "@/lib/data";
-import { categories } from "@/lib/data";
-import { ImageSlot } from "@/components/ui/image-slot";
-import { MotionProductCard } from "@/components/product/motion-product-card";
-import { PlanBadge, StoreAvatar } from "@/components/ui/bits";
-import { Button } from "@/components/ui/button";
-import {
-  Icon,
-  StarIcon,
-  Location01Icon,
-  CallIcon,
-  Link01Icon,
-  Tick02Icon,
-  PlusSignIcon,
-  AiMagicIcon,
-  Clock01Icon,
-  Store01Icon,
-  InstagramIcon,
-  TelegramIcon,
-} from "@/components/ui/icon";
-import { toast } from "@/lib/cart";
-import { cn, fa, faCompact, faDecimal } from "@/lib/utils";
+import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
+import { BannerCard, HeroBanners } from "@/components/home/hero-banners";
 import { LogoMark } from "@/components/layout/logo";
+import { ProductCard } from "@/components/product/product-card";
+import { PlanBadge, StoreAvatar } from "@/components/ui/bits";
+import { ButtonLink } from "@/components/ui/button";
+import { Icon, Star, AiMagicIcon, ArrowLeft01Icon, Location01Icon, ShoppingBag01Icon } from "@/components/ui/icon";
+import { ImageSlot } from "@/components/ui/image-slot";
+import { Slider } from "@/components/ui/slider";
+import { storePage } from "@/content/store-page";
+import type { Product, Store } from "@/lib/data";
+import { textureStyle } from "@/lib/texture";
+import { fa, faCompact, faDecimal } from "@/lib/utils";
+import { StoreContact } from "./store-contact";
+import { CatalogGrid, StoreActions, StoreCatalog, StoreNav } from "./store-parts";
 
-/**
- * The per-store mini website. Every registered store gets one at
- * decov.ir/@slug; colours are Decov's own on every store.
- */
+const CARD = "w-44 sm:w-52 lg:w-[calc((100%-3rem)/4.5)]";
+
+/** A store's own landing page: its cover fills the top of the screen, then its offers, collections, rooms, products and story. */
 export function StoreSite({ store, items }: { store: Store; items: Product[] }) {
-  const [tab, setTab] = useState<"products" | "about" | "contact">("products");
-  const [following, setFollowing] = useState(false);
-  const [cat, setCat] = useState<string>("all");
-  const ai = store.plan !== "starter";
-  const storeCats = categories.filter((c) => items.some((p) => p.category === c.slug));
-  const shown = cat === "all" ? items : items.filter((p) => p.category === cat);
-  const link = `decov.ir/@${store.slug}`;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`https://${link}`);
-    } catch {}
-    toast("لینک فروشگاه کپی شد", link);
-  };
+  const page = storePage(store, items);
+  const cats = page.cats.map(({ slug, name }) => ({ slug, name }));
+  const year = fa(store.since).replace(/٬/g, "");
+  const links = [
+    { id: "offers", label: "ویترین" },
+    ...(page.ai ? [{ id: "rooms", label: "در اتاق" }] : []),
+    { id: "products", label: "محصولات" },
+    { id: "about", label: "درباره ما" },
+    { id: "contact", label: "تماس" },
+  ];
 
   return (
-    <div>
-      {/* cover */}
-      <div className="container-x pt-4 md:pt-6">
-        <div className="relative overflow-hidden rounded-3xl">
-          <ImageSlot id={store.cover} alt={`کاور ${store.name}`} className="aspect-[16/9] sm:aspect-[21/7]" priority>
-            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, var(--bg) 0%, transparent 70%)", opacity: 0.85 }} />
-          </ImageSlot>
-          <div dir="ltr" className="glass absolute end-4 top-4 flex items-center gap-2 rounded-full py-1.5 pe-1.5 ps-3 text-xs shadow-sm">
-            <span className="font-mono">{link}</span>
-            <button type="button" onClick={copy} className="grid size-7 place-items-center rounded-full bg-primary-solid text-white" aria-label="کپی لینک">
-              <Icon icon={Link01Icon} size={14} />
-            </button>
+    <div id="top">
+      {/* the cover runs up behind the site header; it is always dark, so its text reads the same in both themes */}
+      <section data-theme="dark" className="relative isolate -mt-18 flex min-h-[31rem] flex-col justify-end text-fg md:min-h-[35rem]">
+        <ImageSlot id={store.cover} alt={`نمای ${store.name}`} priority sizes="100vw" className="absolute inset-x-0 top-0 bottom-px -z-20" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-bg via-bg/65 via-45% to-bg/10" />
+        <div className="container-x flex flex-col gap-5 pb-16 md:pb-20">
+          <div className="flex items-center gap-4 md:gap-5">
+            <StoreAvatar store={store} size={88} className="ring-4 ring-white/15 max-md:!size-16 max-md:!text-2xl" />
+            <div className="flex min-w-0 flex-col items-start gap-1.5">
+              <span className="flex items-center gap-2 text-sm">
+                <Icon icon={Location01Icon} size={16} />
+                {store.city}، از سال {year}
+                <PlanBadge plan={store.plan} />
+              </span>
+              <h1 className="text-3xl font-extrabold leading-[1.35] md:text-5xl md:leading-[1.35]">{store.name}</h1>
+            </div>
+          </div>
+          <p className="text-lg text-fg/90 md:text-xl">{store.tagline}</p>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="#products" size="xl" className="max-sm:px-3 max-sm:text-sm">
+              <Icon icon={ShoppingBag01Icon} size={18} />
+              دیدن محصولات
+            </ButtonLink>
+            <StoreActions slug={store.slug} />
           </div>
         </div>
+      </section>
 
-        {/* profile card — floats over the cover's lower edge, so the title never touches the image */}
-        <motion.div
-          initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 mx-3 -mt-12 rounded-3xl panel p-4 md:mx-8 md:-mt-20 md:p-6"
-        >
-          <div className="flex flex-col gap-5 md:flex-row md:items-center">
-            <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-5">
-              <StoreAvatar store={store} size={88} className="rounded-3xl ring-1 ring-line max-md:!size-16 max-md:!text-2xl" />
-              <div className="flex min-w-0 flex-col gap-1.5">
-                <h1 className="flex items-center gap-2 text-xl font-extrabold md:text-3xl md:leading-tight">
-                  <span className="truncate">{store.name}</span>
-                  <PlanBadge plan={store.plan} />
-                </h1>
-                <p className="line-clamp-1 text-sm text-muted">{store.tagline}</p>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                size="xl"
-                onClick={() => setFollowing((f) => !f)}
-                className={cn("flex-1 text-white md:min-w-36 md:flex-none", following && "!bg-surface-2 !text-fg")}
-              >
-                <Icon icon={following ? Tick02Icon : PlusSignIcon} size={18} />
-                {following ? "دنبال می‌کنید" : "دنبال کردن"}
-              </Button>
-              <a href={`tel:${store.phone}`} className="grid size-12 place-items-center rounded-2xl panel text-fg transition-colors hover:bg-surface-2" aria-label="تماس">
-                <Icon icon={CallIcon} size={20} />
-              </a>
-            </div>
-          </div>
-          <div className="mt-5 grid grid-cols-2 gap-2 border-t border-line pt-5 sm:grid-cols-4 md:mt-6">
-            {[
-              { v: faDecimal(store.rating), l: `امتیاز · ${fa(store.reviews)} نظر`, star: true },
-              { v: faCompact(store.followers + (following ? 1 : 0)), l: "دنبال‌کننده" },
-              { v: fa(items.length), l: "محصول" },
-              { v: store.city, l: `فعال از ${fa(store.since).replace(/٬/g, "")}`, pin: true },
-            ].map((x) => (
-              <div key={x.l} className="flex flex-col gap-0.5 rounded-2xl bg-surface-2 px-4 py-3">
-                <span className="flex items-center gap-1.5 text-base font-extrabold">
-                  {x.star && <Icon icon={StarIcon} size={16} className="fill-warning text-warning" />}
-                  {x.pin && <Icon icon={Location01Icon} size={16} className="text-muted" />}
-                  {x.v}
-                </span>
-                <span className="text-xs text-muted">{x.l}</span>
-              </div>
+      <div className="container-x flex flex-col gap-10 md:gap-14">
+        <dl className="panel relative -mt-10 -mb-6 grid grid-cols-2 gap-y-4 rounded-3xl py-4 text-center md:-mb-10 md:grid-cols-4 md:divide-x md:divide-line">
+          <Fact label={`از ${fa(store.reviews)} نظر`}>
+            <Star size={18} />
+            {faDecimal(store.rating)}
+          </Fact>
+          <Fact label="دنبال‌کننده">{faCompact(store.followers)}</Fact>
+          <Fact label="محصول">{fa(items.length)}</Fact>
+          <Fact label="شروع فعالیت">{year}</Fact>
+        </dl>
+
+        <StoreNav store={{ slug: store.slug, name: store.name, brand: store.brand, monogram: store.monogram, phone: store.phone }} links={links} />
+
+        <section id="offers" aria-label="ویترین فروشگاه" className="grid scroll-mt-40 gap-3 md:gap-4 lg:h-[25rem] lg:grid-cols-[1fr_20rem]">
+          <HeroBanners banners={page.slides} />
+          <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-1">
+            {page.side.map((b) => (
+              <BannerCard key={b.id} banner={b} size="sm" sizes="(min-width: 1024px) 320px, 50vw" className="aspect-[4/3] sm:aspect-[2/1] lg:aspect-auto" />
             ))}
           </div>
-        </motion.div>
+        </section>
 
-        {ai && (
-          <div className="mx-2 mt-6 flex items-center gap-3 rounded-2xl border border-primary/20 bg-primary-soft px-4 py-3 text-sm text-primary md:mx-8">
-            <Icon icon={AiMagicIcon} size={20} />
-            <span>
-              همه محصولات این فروشگاه را می‌توانید با هوش مصنوعی دکووی <b>روی دیوار و کف اتاق خودتان</b> امتحان کنید.
-            </span>
-          </div>
+        <Part title="محبوب‌ترین‌های فروشگاه">
+          <Slider label="محبوب‌ترین‌های فروشگاه" itemClassName={CARD}>
+            {page.popular.slice(0, 8).map((p) => (
+              <ProductCard key={p.id} product={p} compact />
+            ))}
+          </Slider>
+        </Part>
+
+        {page.ai && (
+          <Part id="rooms" title="محصولات ما در اتاق" note="اتاق را باز کن؛ محصول از قبل روی دیوار یا کف نشسته است.">
+            <Slider label="محصولات ما در اتاق" itemClassName="w-64 lg:w-[calc((100%-2rem)/3.4)]">
+              {page.looks.map((l) => (
+                <Link key={l.id} href={l.href} className="group relative block aspect-[4/3] overflow-hidden rounded-3xl -outline-offset-2">
+                  <ImageSlot id={`room-${l.id}`} alt="" label={false} sizes="(min-width: 1024px) 380px, 256px" className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                  <span className="glass absolute inset-x-2 bottom-2 flex items-center gap-3 rounded-xl p-2">
+                    <span className="size-11 shrink-0 rounded-lg ring-1 ring-line" style={textureStyle(l.product.texture, 36)} />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-sm font-bold">{l.product.name}</span>
+                      <span className="truncate text-xs text-fg/80">امتحان در {l.name}</span>
+                    </span>
+                    <Icon icon={AiMagicIcon} size={20} className="me-1 shrink-0 text-primary" />
+                  </span>
+                </Link>
+              ))}
+            </Slider>
+          </Part>
         )}
 
-        {/* tabs */}
-        <div className="sticky top-16 z-30 mt-8 border-b border-line bg-bg/85 backdrop-blur-md md:top-[72px]">
-          <div className="flex gap-1 px-2 md:px-8">
-            {(
-              [
-                ["products", "محصولات"],
-                ["about", "درباره فروشگاه"],
-                ["contact", "تماس و آدرس"],
-              ] as const
-            ).map(([k, l]) => (
-              <button key={k} type="button" onClick={() => setTab(k)} className={cn("relative h-12 px-4 text-sm transition-colors", tab === k ? "font-semibold text-fg" : "text-muted hover:text-fg")}>
-                {l}
-                {tab === k && <motion.span layoutId="store-tab" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full" style={{ background: "var(--primary)" }} />}
-              </button>
-            ))}
+        {page.fresh.length > 1 && (
+          <Part title="تازه‌رسیده‌ها">
+            <Slider label="تازه‌رسیده‌ها" itemClassName="w-72 lg:w-[calc((100%-2rem)/3)]">
+              {page.fresh.map((p) => (
+                <Link key={p.id} href={`/products/${p.id}`} className="panel group flex items-center gap-4 rounded-3xl p-2 transition-colors hover:border-line-strong">
+                  <span className="size-24 shrink-0 rounded-inset" style={textureStyle(p.texture, 56)} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="truncate text-sm font-bold group-hover:text-primary">{p.name}</span>
+                    <span className="truncate text-xs text-muted">{p.size}</span>
+                    <span className="text-sm font-bold">
+                      {fa(p.price)} <span className="text-xs font-normal text-muted">تومان</span>
+                    </span>
+                  </span>
+                  <Icon icon={ArrowLeft01Icon} size={18} className="me-2 shrink-0 text-muted" />
+                </Link>
+              ))}
+            </Slider>
+          </Part>
+        )}
+
+        <Part id="products" title="همه محصولات">
+          <Suspense fallback={<CatalogGrid items={items} cats={cats} />}>
+            <StoreCatalog items={items} cats={cats} />
+          </Suspense>
+        </Part>
+
+        <section id="about" aria-labelledby="about-title" className="grid scroll-mt-40 grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* two photos and a plate that overlap like prints on a table */}
+          <div className="relative pb-10 ps-10 lg:col-span-6 lg:pb-14 lg:ps-16">
+            <ImageSlot id={store.cover} alt={`داخل ${store.name}`} className="aspect-[5/4] rounded-3xl" />
+            <ImageSlot id={page.cats[0].image} alt="" label={false} sizes="(min-width: 1024px) 280px, 45vw" className="absolute! bottom-0 start-0 aspect-square w-[42%] rounded-3xl ring-8 ring-bg" />
+            <div className="glass absolute end-4 top-4 flex items-center gap-3 rounded-2xl py-2.5 pe-4 ps-3">
+              <span className="text-3xl font-extrabold text-primary">{fa(page.years)}</span>
+              <span className="text-xs leading-5">
+                سال
+                <br />
+                تجربه
+              </span>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div className="container-x py-8">
-        <AnimatePresence mode="wait">
-          <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }} className="md:px-8">
-            {tab === "products" && (
-              <div className="flex flex-col gap-6">
-                {storeCats.length > 1 && (
-                  <div className="flex flex-wrap gap-2">
-                    {[{ slug: "all", name: "همه" }, ...storeCats].map((c) => (
-                      <button
-                        key={c.slug}
-                        type="button"
-                        onClick={() => setCat(c.slug)}
-                        className={cn("h-9 rounded-lg border px-4 text-sm transition-colors", cat === c.slug ? "border-transparent bg-primary-solid text-white" : "border-line bg-surface text-muted hover:text-fg")}
-                      >
-                        {c.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  <AnimatePresence mode="popLayout">
-                    {shown.map((p) => (
-                      <MotionProductCard key={p.id} product={p} />
-                    ))}
-                  </AnimatePresence>
-                </motion.div>
-              </div>
-            )}
+          <div className="flex flex-col gap-5 lg:col-span-6">
+            <span className="text-sm font-medium text-primary">درباره {store.name}</span>
+            <h2 id="about-title" className="text-balance text-3xl font-extrabold leading-[1.45] md:text-4xl md:leading-[1.45]">
+              {store.tagline}
+            </h2>
+            <p className="max-w-prose text-base leading-8 text-muted">{store.about}</p>
+            <ul className="mt-1 border-t border-line">
+              {page.cats.map((c) => (
+                <li key={c.slug} className="border-b border-line">
+                  <Link href={page.cats.length > 1 ? `/stores/${store.slug}?cat=${c.slug}#products` : "#products"} className="group flex items-center gap-4 py-3.5">
+                    <span className="flex shrink-0">
+                      {items
+                        .filter((p) => p.category === c.slug)
+                        .slice(0, 4)
+                        .map((p) => (
+                          <span key={p.id} className="-ms-3 size-11 rounded-full ring-3 ring-bg first:ms-0" style={textureStyle(p.texture, 30)} />
+                        ))}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-semibold transition-colors group-hover:text-primary">{c.name}</span>
+                    <span className="shrink-0 text-sm text-muted">{fa(c.count)} محصول</span>
+                    <Icon icon={ArrowLeft01Icon} size={18} className="shrink-0 text-muted transition-transform group-hover:-translate-x-1" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-            {tab === "about" && (
-              <div className="grid gap-8 lg:grid-cols-12">
-                <div className="flex flex-col gap-4 lg:col-span-7">
-                  <h2 className="text-xl font-bold">درباره {store.name}</h2>
-                  <p className="text-base leading-9 text-muted">{store.about}</p>
-                  <div className="mt-2 grid grid-cols-3 gap-3">
-                    {[
-                      { v: fa(store.since).replace(/٬/g, ""), l: "سال تأسیس" },
-                      { v: fa(items.length), l: "محصول فعال" },
-                      { v: faDecimal(store.rating), l: "رضایت مشتری" },
-                    ].map((s) => (
-                      <div key={s.l} className="flex flex-col gap-1 rounded-2xl panel p-4">
-                        <span className="text-2xl font-extrabold" style={{ color: "var(--primary)" }}>
-                          {s.v}
-                        </span>
-                        <span className="text-xs text-muted">{s.l}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <ImageSlot id={`${store.cover}`} alt={store.name} className="aspect-[4/3] rounded-3xl lg:col-span-5" />
-              </div>
-            )}
+        <StoreContact store={store} />
 
-            {tab === "contact" && (
-              <div className="grid gap-5 lg:grid-cols-12">
-                <div className="flex flex-col gap-3 lg:col-span-5">
-                  {[
-                    { i: CallIcon, l: "تلفن", v: store.phone },
-                    { i: Location01Icon, l: "آدرس", v: store.address },
-                    { i: Clock01Icon, l: "ساعت کاری", v: "شنبه تا پنجشنبه، ۹ تا ۲۰" },
-                    { i: Store01Icon, l: "لینک فروشگاه", v: link },
-                  ].map((x) => (
-                    <div key={x.l} className="flex items-center gap-4 rounded-2xl panel p-4">
-                      <span className="grid size-11 place-items-center icon-tile rounded-xl">
-                        <Icon icon={x.i} size={20} />
-                      </span>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-xs text-muted">{x.l}</span>
-                        <span className="text-sm font-medium">{x.v}</span>
-                      </div>
-                    </div>
-                  ))}
-                  <div className="flex gap-2">
-                    {[InstagramIcon, TelegramIcon].map((ic, i) => (
-                      <a key={i} href="#" className="grid size-11 place-items-center rounded-xl panel text-muted hover:text-fg" aria-label="شبکه اجتماعی">
-                        <Icon icon={ic} size={19} />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-                {/* stylised map */}
-                <div className="relative min-h-80 overflow-hidden rounded-3xl border border-line bg-surface-2 lg:col-span-7">
-                  <div className="absolute inset-0 bg-grid" />
-                  <svg className="absolute inset-0 h-full w-full text-line-strong" preserveAspectRatio="none" viewBox="0 0 400 300" aria-hidden>
-                    <path d="M0 120 C 120 100 200 180 400 140" stroke="currentColor" strokeWidth="14" fill="none" />
-                    <path d="M180 0 C 170 120 240 200 220 300" stroke="currentColor" strokeWidth="10" fill="none" />
-                    <path d="M0 240 L 400 210" stroke="currentColor" strokeWidth="6" fill="none" />
-                  </svg>
-                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full">
-                    <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="flex flex-col items-center">
-                      <StoreAvatar store={store} size={48} className="ring-4 ring-surface" />
-                      <span className="mt-1 h-3 w-0.5" style={{ background: "var(--primary)" }} />
-                    </motion.div>
-                  </div>
-                  <span className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full opacity-20" style={{ background: "var(--primary)" }} />
-                </div>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      <div className="container-x">
-        <div className="flex items-center justify-center gap-2 border-t border-line pt-6 text-xs text-subtle">
+        <p className="flex items-center justify-center gap-2 text-xs text-muted">
           <LogoMark size={18} />
           این فروشگاه با دکووی ساخته شده است
-        </div>
+        </p>
       </div>
+    </div>
+  );
+}
+
+function Part({ id, title, note, children }: { id?: string; title: string; note?: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-label={title} className="min-w-0 scroll-mt-40">
+      <div className="mb-4 flex flex-col gap-1">
+        <h2 className="text-xl font-bold md:text-2xl">{title}</h2>
+        {note && <p className="text-sm text-muted">{note}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col-reverse gap-0.5 px-3">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="flex items-center justify-center gap-1.5 text-xl font-bold">{children}</dd>
     </div>
   );
 }

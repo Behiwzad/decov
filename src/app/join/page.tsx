@@ -13,7 +13,7 @@ export default function JoinPage() {
         title="فروشگاهت را در دکووی ثبت کن"
         desc="چند مشخصه ساده وارد کن؛ تیم دکووی ظرف ۲۴ ساعت برای فعال‌سازی پنل فروشگاه با تو تماس می‌گیرد."
       />
-      <div className="container-x pb-20">
+      <div className="container-x pb-10">
         <Suspense fallback={<div className="h-[640px] animate-pulse rounded-3xl bg-surface" />}>
           <JoinForm />
         </Suspense>

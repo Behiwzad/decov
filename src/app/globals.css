@@ -2,10 +2,15 @@
 @import "./palette.css";
 
 /* ───────────────────────── Design tokens ─────────────────────────
-   The site is dark only. Quiet glass on dark indigo; full-strength
+   Dark is the default; light is the same set of tokens on white, chosen with the
+   button in the header (data-theme on <html>). data-theme="dark" on any element keeps
+   that part dark in both. Quiet glass on dark indigo; full-strength
    Decov fuchsia only on the logo and the main action, muted steps of it elsewhere. Every value is a step of palette.css or a
    mix of two steps, so two brand colours drive the whole site. */
-:root {
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+:root,
+[data-theme="dark"] {
   --bg: color-mix(in oklab, var(--color-neutral-950), var(--color-violet-950) 26%);
   --surface: color-mix(in oklab, var(--color-neutral-900), var(--color-violet-950) 28%);
   --surface-2: color-mix(in oklab, var(--color-neutral-900), var(--color-violet-900) 30%);
@@ -55,9 +60,62 @@
   --shadow-color: var(--color-black);
   --shadow-near: 24%;
   --shadow-far: 34%;
+  --shade: var(--color-black);      /* the short shadow under buttons */
+  --shade-amount: 50%;
+  --star: var(--color-warning-300);
+  --lattice: var(--color-violet-200);
+  --ticket: color-mix(in oklab, var(--color-neutral-200) 11%, var(--bg));
   --selection-bg: var(--color-brand-800);
   --selection-fg: var(--color-brand-50);
   color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: color-mix(in oklab, var(--color-neutral-100), var(--color-violet-50) 55%);
+  --surface: var(--color-white);
+  --surface-2: color-mix(in oklab, var(--color-neutral-100), var(--color-violet-100) 45%);
+  --surface-3: color-mix(in oklab, var(--color-neutral-200), var(--color-violet-200) 40%);
+  --line: color-mix(in oklab, var(--color-violet-950) 11%, transparent);
+  --line-strong: color-mix(in oklab, var(--color-violet-950) 22%, transparent);
+  --fg: color-mix(in oklab, var(--color-neutral-950), var(--color-violet-950) 45%);
+  --muted: color-mix(in oklab, var(--color-neutral-600), var(--color-violet-900) 22%);
+  --subtle: color-mix(in oklab, var(--color-neutral-500), var(--color-violet-900) 20%);
+
+  --primary: var(--color-brand-700);
+  --primary-soft: color-mix(in oklab, var(--color-brand-500) 9%, transparent);
+
+  --accent: var(--color-violet-700);
+  --accent-soft: color-mix(in oklab, var(--color-violet-500) 10%, transparent);
+  --accent-deep: var(--color-violet-800);
+  --cta-edge: var(--color-brand-700);
+
+  --success: var(--color-success-700);
+  --success-soft: color-mix(in oklab, var(--color-success-600) 12%, transparent);
+  --danger: var(--color-error-600);
+  --warning: var(--color-warning-700);
+
+  --glass: color-mix(in oklab, var(--color-white) 78%, transparent);
+  --glass-line: color-mix(in oklab, var(--color-violet-950) 11%, transparent);
+  --glass-edge: var(--color-white);
+  --panel-from: var(--color-white);
+  --panel-to: var(--color-white);
+  --popover: var(--color-white);
+
+  --horizon: color-mix(in oklab, var(--color-violet-400) 14%, transparent);
+  --tint-from: var(--color-brand-50);
+  --tint-to: var(--color-brand-50);
+
+  --shadow-color: var(--color-violet-950);
+  --shadow-near: 7%;
+  --shadow-far: 16%;
+  --shade: var(--color-violet-950);
+  --shade-amount: 14%;
+  --star: var(--color-warning-500);
+  --lattice: var(--color-violet-500);
+  --ticket: color-mix(in oklab, var(--color-neutral-300) 55%, var(--bg));
+  --selection-bg: var(--color-brand-200);
+  --selection-fg: var(--color-brand-950);
+  color-scheme: light;
 }
 
 :root {
@@ -92,6 +150,8 @@
   --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
+  --color-star: var(--star);
+  --color-lattice: var(--lattice);
 
   --shadow-xs: 0 1px 1px color-mix(in oklab, var(--shadow-color) var(--shadow-near), transparent);
   --shadow-sm: 0 1px 2px color-mix(in oklab, var(--shadow-color) var(--shadow-near), transparent);
@@ -120,6 +180,7 @@
   --animate-breathe: breathe 9s ease-in-out infinite;
   --animate-tags: tags 16s linear infinite;
   --animate-corner: corner 1.6s ease-in-out infinite both;
+  --animate-modal: modal 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-veil: veil 0.2s ease-out;
   --animate-sending: sending 1.4s ease-in-out infinite;
   --animate-shimmer: shimmer 2.2s linear infinite;
@@ -150,6 +211,9 @@
 @keyframes corner {
   0%, 60%, 100% { opacity: 0.25; }
   25% { opacity: 1; }
+}
+@keyframes modal {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
 }
 @keyframes veil {
   from { opacity: 0; }
@@ -232,7 +296,7 @@
 /* main action: the one place Decov fuchsia fills a surface */
 @utility action {
   background: linear-gradient(to bottom, color-mix(in oklab, var(--color-white) 16%, transparent), transparent) var(--cta);
-  box-shadow: 0 1px 2px color-mix(in oklab, var(--color-black) 60%, transparent), 0 0 0 1px var(--cta-edge), inset 0 1px 0 color-mix(in oklab, var(--color-white) 20%, transparent);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--shade) var(--shade-amount), transparent), 0 0 0 1px var(--cta-edge), inset 0 1px 0 color-mix(in oklab, var(--color-white) 20%, transparent);
   &:hover { filter: brightness(1.1); }
   &:active { filter: brightness(0.95); }
 }
@@ -254,7 +318,7 @@
     0 0 0 1px var(--cta-edge),
     0 0 0 4px var(--surface),
     0 0 0 5px var(--line-strong),
-    0 3px 6px 4px color-mix(in oklab, var(--color-black) 30%, transparent);
+    0 3px 6px 4px color-mix(in oklab, var(--shade) calc(var(--shade-amount) / 2), transparent);
   &::before {
     content: "";
     position: absolute;
@@ -270,7 +334,7 @@
 @utility action-quiet {
   border: 1px solid var(--glass-line);
   background: var(--primary-soft);
-  box-shadow: 0 1px 2px color-mix(in oklab, var(--color-black) 40%, transparent), inset 0 1px 0 var(--glass-edge);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--shade) var(--shade-amount), transparent), inset 0 1px 0 var(--glass-edge);
   &:hover { border-color: var(--line-strong); background: color-mix(in oklab, var(--primary) 16%, transparent); }
 }
 
@@ -284,7 +348,7 @@
 @utility coupon {
   --cut: 5rem;
   --hole: 0.75rem;
-  background: color-mix(in oklab, var(--color-neutral-200) 11%, var(--bg));
+  background: var(--ticket);
   mask-image:
     radial-gradient(circle var(--hole) at 0 var(--cut), transparent 97%, black),
     radial-gradient(circle var(--hole) at 100% var(--cut), transparent 97%, black);

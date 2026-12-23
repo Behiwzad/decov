@@ -1,8 +1,8 @@
-import { categories, products, stores, type CategorySlug } from "@/lib/data";
+import { categories, products, stores, type CategorySlug, type Texture } from "@/lib/data";
 import { toman } from "@/lib/utils";
 
-/** Everything the home page advertises. Prices and names always come from the catalogue. */
-export type Banner = { id: string; image: string; kicker: string; title: string; text: string; cta: string; href: string };
+/** Everything the home page advertises; a banner shows a photo, or a product's texture. Prices and names always come from the catalogue. */
+export type Banner = { id: string; image?: string; texture?: Texture; kicker: string; title: string; text: string; cta: string; href: string };
 
 const storeBanner = (slug: string): Banner => {
   const s = stores.find((x) => x.slug === slug)!;

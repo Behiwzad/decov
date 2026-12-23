@@ -14,7 +14,7 @@ export function Swatch({ product, className, scale }: { product: Product; classN
 
 export const cardShell = "panel group relative flex h-full flex-col rounded-3xl p-2 transition-[border-color] duration-200 hover:border-line-strong";
 
-/** Product card. `compact` is the shelf version, without the room-preview button. Lists that reorder use MotionProductCard. */
+/** Product card. `compact` is the shelf version, without the room-preview button; two to a row on a phone, the full card drops it too. Lists that reorder use MotionProductCard. */
 export function ProductCard({ product, compact }: { product: Product; compact?: boolean }): ReactNode {
   return (
     <article className={cn(cardShell, !compact && "lazy-paint")}>
@@ -51,12 +51,12 @@ export function CardBody({ product, compact }: { product: Product; compact?: boo
           <Link href={`/stores/${store.slug}`} className="flex min-w-0 items-center gap-1.5 text-xs text-muted transition-colors hover:text-fg">
             <StoreAvatar store={store} size={20} />
             <span className="truncate">{store.name}</span>
-            {!compact && <PlanBadge plan={store.plan} compact />}
+            {!compact && <PlanBadge plan={store.plan} compact className="max-sm:hidden" />}
           </Link>
           <Rating value={product.rating} className="shrink-0" />
         </div>
         {!compact && (
-          <p className="truncate text-xs text-muted">
+          <p className="truncate text-xs text-muted max-sm:hidden">
             {cat.name} · {product.size}
           </p>
         )}
@@ -70,7 +70,7 @@ export function CardBody({ product, compact }: { product: Product; compact?: boo
           <AddButton id={product.id} name={product.name} />
         </div>
         {!compact && (
-          <Link href={ai ? `/visualizer?product=${product.id}` : href} className="action-quiet mt-1 flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-medium text-fg">
+          <Link href={ai ? `/visualizer?product=${product.id}` : href} className="action-quiet mt-1 flex h-10 max-sm:hidden items-center justify-center gap-2 rounded-lg text-sm font-medium text-fg">
             {ai && <Icon icon={AiMagicIcon} size={16} className="text-primary" />}
             {ai ? "امتحان در اتاق" : "مشاهده محصول"}
           </Link>

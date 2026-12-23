@@ -100,7 +100,7 @@ export function PlanBadge({ plan, compact, className }: { plan: Store["plan"]; c
         "relative inline-flex shrink-0 items-center gap-1 overflow-hidden rounded-full font-bold leading-none",
         compact ? "h-[18px] gap-[3px] ps-[5px] pe-1.5 text-2xs" : "h-[22px] gap-1 ps-[7px] pe-2 text-xs",
         pro
-          ? "border border-line-strong bg-white/8 text-fg"
+          ? "border border-line-strong bg-fg/8 text-fg"
           : "bg-[linear-gradient(120deg,var(--color-warning-200),var(--color-warning-400))] text-warning-950",
         className,
       )}
